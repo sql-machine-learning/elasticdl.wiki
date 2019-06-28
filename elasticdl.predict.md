@@ -31,14 +31,14 @@ A key question is what information must be in the directory `/filestore/tony/my_
 1. Model parameters as a map from parameter name to parameter value tensors, defined in [`elasticdl.proto`](https://github.com/wangkuiyi/elasticdl/blob/e06618af50cc9507e0b59473f4b97c066fa04870/elasticdl/proto/elasticdl.proto#L51-L54).
 
  
-We have and need a protobuf message `ModelParam` to be used in the gRPC call `GetModel`.  We define a new wrapper message:
+We define a new wrapper message:
 
 ```protobuf
 message TrainedModel {
     string docker_commit_id = 1;
     string model_class = 2;
     string model_class_params = 3;
-    ModelParams params = 4;
+    string params_filename = 4;
     string input_function = 5;
     string loss = 6;
     string optimizer = 7;
