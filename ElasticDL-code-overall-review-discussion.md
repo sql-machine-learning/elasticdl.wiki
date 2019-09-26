@@ -1,6 +1,6 @@
 # 20190924
 
-## Need further consideration
+## Need further discussion
 
 1. It's a common scenario that the task list contains some successive training tasks and then some following evaluation tasks. The dataset is using prefetch function. While the worker is handling the last train task in the sublist, the prefetch action will pull all the successive evaluation tasks into this worker.\
 **Proposal**: Use two separate datasets for training and evaluation. Make the whole process simple and clean. Discuss it in the next meeting.
