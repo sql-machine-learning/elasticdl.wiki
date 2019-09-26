@@ -20,5 +20,5 @@
 
 ## Performance issue
 
-1. In the process of training and evaluation, we will call **GetModel** to get the whole model if the model_version is updated. The Rpc payload is high.
+1. In the process of training and evaluation, we will call **GetModel** to get the whole model if the model_version is updated. The RPC payload is high.
 2. For Sync SGD scenario, the speed of all the workers are not exactly the same (Worker number: N). The larger N is, the more works will get the model of expired version, as a result there will be more out-of-date computation.
