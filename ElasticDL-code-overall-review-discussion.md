@@ -3,10 +3,12 @@
 ## Need further consideration
 
 1. It's a common scenario that the task list contains some successive training tasks and then some following evaluation tasks. The dataset is using prefetch function. While the worker is handling the last train task in the sublist, the prefetch action will pull all the successive evaluation tasks into this worker.
-   Proposal: use two separate dataset for training and evaluation. 
+
+Proposal: use two separate dataset for training and evaluation. 
 
 2. How to do early stop? Early stop need the training and evaluation metrics to make the decision.
-   Proposal:
+
+Proposal:
 
 3. Refactor the evaluation process.
    Proposal:
