@@ -13,7 +13,7 @@ At the current stage, ElasticDL focuses on the **training** part. After the trai
 
 ## Challenges
 
-* **How to save the model trained with parameter server as SavedModel**?\
+* **How to save the model trained with parameter server as SavedModel?**\
   For the model of large size, ElasticDL uses Redis to store the Embedding vector. And in the next step, we are planning to design parameter server to restore the variables and embeddings. In our model definition, we use ElasticDL.Embedding instead of tf.keras.layers.Embedding to interact with our parameter server. ElasticDL.Embedding use tf.py_function to invoke Rpc to call the parameter server.\
   But in the stage of saving model, the customized ElasticDL.Embedding layer is not mapped to any native TensorFlow op and can't be saved into SavedModel. The embedding vectors stored in parameter server are lost. The embedding look up can't work in the serving process.
 
