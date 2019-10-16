@@ -8,7 +8,7 @@ At the current stage, ElasticDL focuses on the **training** part. After the trai
 
 ## Direction
 
-* Store the ElasticDL model in the SavedModel format.\
+Store the ElasticDL model in the **SavedModel** format.\
 [SavedModel](https://www.tensorflow.org/guide/saved_model?hl=zh_cn) is the universal serialization format for tensorflow models. It's language neutral and can be loaded by multiple framework (such as TFServing, TFLite, TensorFlow.js and so on). We choose to store the ElaticDL model into SavedModel format. In this way, we can leverage the various mature solution to serving our model.
 
 ## Challenges
