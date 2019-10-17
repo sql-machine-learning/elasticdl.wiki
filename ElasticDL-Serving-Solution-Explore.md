@@ -23,6 +23,109 @@ Store the ElasticDL model in the **SavedModel** format.\
   But in the stage of saving model, the customized ElasticDL.Embedding layer is not mapped to any native TensorFlow op and can't be saved into SavedModel. The embedding vectors stored in parameter server are lost. The embedding look up can't work in the serving process.
 
 ## Ideas and Experiments
+**1. Custom an embedding layer to train with ElasticDL.Embedding and export model using SavedModel format with Keras.Layers.Embedding.**
+
+The custom embedding layer contains ElasticDL.Embedding instance and Keras.Layers.Embedding instance. It selects which embedding instance to use in `call` API by environment variable FRAMEWORK and SAVED_MODEL. In ElasticDL, the FRAMEWORK is set to "ElasticDL" and the SAVE_MODEL decides which layer is used. During training with ElasticDL, the SAVED_MODEL is set to "False". The custom layer uses Elastic.Embedding instance to call. After training, the SAVED_MODEL is set to `True`. Then, the Keras.Layers.Embedding instance will be used When `tf.saved_model.save` call the custom layer to export SavedModel. Meanwhile, the variables in Keras.Layers.Embedding instance will be replaced by the ElasticDL.Embedding. If not in ElasticDL, the FRAMEWORK is not set and the custom layer user Keras.Embedding to train and export model. 
+
+To verify the feasibility, we define a custom layer like:
+
+```
+import os
+import tensorflow as tf
+import numpy as np
+
+from tensorflow.keras.layers import Input, Embedding, Dense, Flatten
+from elasticdl.python.elasticdl.layers.embedding import Embedding as elasticDL_Embedding
+from tensorflow.keras import layers
+from tensorflow.python.keras.utils import tf_utils
+
+class TestCustomEmbedding(layers.Layer):
+    def __init__(self,
+                 input_dim,
+                 output_dim,
+                 **kwargs
+                ):
+        super(TestCustomEmbedding, self).__init__(**kwargs)
+        self.input_dim = input_dim
+        self.output_dim = output_dim
+        self.edl_embedding_layer = elasticDL_Embedding(self.output_dim)
+        self.keras_embedding_layer = Embedding(self.input_dim, self.output_dim)
+    
+    def call(self, inputs):
+        is_exporting_saved_model = s.getenv('SAVED_MODEL')=='True'
+        is_elastic = os.getenv('FRAMEWORK') == 'ElasticDL'
+            
+        def _true_fn(inputs):
+            _replace_weights_with_edl()
+            out = self.keras_embedding_layer(inputs)
+            return out
+        
+        def _false_fn(inputs):
+            if is_elastic:
+                out = self.edl_embedding_layer(inputs)
+            else:
+                out = self.keras_embedding_layer(inputs)
+            return out
+        
+        def _replace_weights_with_edl():
+            import pandas as pd
+            var_values = pd.read_csv('variable.csv')
+            custom_param = var_values.values
+            for var in self.keras_embedding_layer.trainable_variables:
+                var.assign(custom_param)
+        
+        return tf_utils.smart_cond(is_exporting_saved_model,
+                                   lambda: _true_fn(inputs),
+                                   lambda: _false_fn(inputs)
+                                  )
+```
+In the TestCustomEmbedding, the variables in Keras.Embedding instance will be replaced by values in variable.csv. The variable.csv mocks the variable values in ElasticDl.Embedding instance which can be gotten by grpc. 
+
+Then, we will define a Keras model with TestCustomEmbedding like as below:
+```
+inputs = Input(shape=(10,))
+embedding = TestCustomEmbedding(10,4)(inputs)
+flatten = Flatten()(embedding)
+output = Dense(1, activation='sigmoid')(flatten)
+model = tf.keras.Model(inputs=[inputs], outputs=[output])
+
+os.environ['SAVED_MODEL'] = 'False'
+input_array = tf.constant([[1,2,3,4,1,1,1,1,1,0]])
+output = model.call(input_array, training=True)
+print('training output : ', output)
+output = model.call(input_array)
+print('predict output : ',output)
+```
+The output 
+```
+training output :  tf.Tensor([[0.48767245]], shape=(1, 1), dtype=float32)
+predict output :  tf.Tensor([[0.48767245]], shape=(1, 1), dtype=float32)
+```
+The we set SAVE_MODEL to True and view the model output with the same input.
+```
+# save model in saved_model
+tf.saved_model.save(model, "./tmp/custom_embedding/123")
+os.environ['SAVED_MODEL'] = 'True'
+output = model.call(input_array)
+print('predict output in saved_model : ', output)
+```
+The output
+```
+predict output in saved_model :  tf.Tensor([[0.99985003]], shape=(1, 1), dtype=float32)
+```
+
+The, we publish a service with the SavedModel by by [tf-serving](https://www.tensorflow.org/tfx/serving/docker). Then request the server with the same input values.
+```
+curl -d '{"instances": [[1,2,3,4,1,1,1,1,1,0]]}' -X POST http://localhost:8501/v1/models/model:predict
+```
+The response 
+```
+{
+    "predictions": [[0.999850035]]
+}
+```
+So, we have verified that the custom layer can use ElasticDL.Embedding during training and use Keras.Embedding with variables in ElasticDL.Embedding to save model with SavedModel format.
+
 
 ## Open Question
 
