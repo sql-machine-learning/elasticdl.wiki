@@ -11,10 +11,10 @@ Store the ElasticDL model in the **SavedModel** format.\
 
 The model size varies from several kilobytes to several terabytes in different scenarios. We divide the model size into two categories: *Small or medium size* and *large size*. The small or medium size model can be loaded by a process, and the latter can not fit in a single process. Training and serving strategies will be different between these two cases. Please check the following table:
 
-|                            | Master Storage | AllReduce |            Parameter Server              |
-|----------------------------|:--------------:|:---------:| -----------------------------------------|
-| Small or Medium Size Model |   SavedModel   | SavedModel|               SavedModel                 |
-| Large Size Model           |      N/A       |    N/A    | Distributed Parameter Server for Serving |
+|                            | Master Central Storage | AllReduce |            Parameter Server              |
+|----------------------------|:----------------------:|:---------:| -----------------------------------------|
+| Small or Medium Size Model |        SavedModel      | SavedModel|               SavedModel                 |
+| Large Size Model           |           N/A          |    N/A    | Distributed Parameter Server for Serving |
 
 **Distributed Parameter Server for Serving**\
 This is for the case that the model can't fit in a single process. We partition the model variables into multiple shards, store them in distributed parameter server for serving. In the serving stage, the inference engine will execute the serving graph, query the variable values from distributed parameter server as needed and finish the calculation.\
