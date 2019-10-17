@@ -16,7 +16,7 @@ The model size varies from several kilobytes to several terabytes in different s
 | Small or Medium Size Model |   SavedModel   | SavedModel|               SavedModel                 |
 | Large Size Model           |      N/A       |    N/A    | Distributed Parameter Server for Serving |
 
-Distributed Parameter Server for Serving\
+**Distributed Parameter Server for Serving**\
 This is for the case that the model can't fit in a single process. We partition the model variables into multiple shards, store them in distributed parameter server for serving. In the serving stage, the inference engine will execute the serving graph, query the variable values from distributed parameter server as needed and finish the calculation.\
 The latency and SLA requirement is higher for serving compared with training. The parameter server instance count is in proportion to the QPS of the inference traffic. And for serving, the parameter server only needs look up the static embedding table. It's simpler than training. We will separate the parameter servers between training and serving.\
 We will consider this solution in a separate design in the next step.
