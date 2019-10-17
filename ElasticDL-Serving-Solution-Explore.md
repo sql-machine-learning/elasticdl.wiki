@@ -4,9 +4,14 @@
 
 Besides training, model serving is a very important part in the end-to-end machine learning lifecycle. Publishing the trained model as a service in production can make the model valuable in the real world.
 
-At the current stage, ElasticDL focuses on the **training** part. After the training job completes, we don't have our own or can't any reuse existed serving infrastructure to serve our models. Our target is to figure out the serving solution.
+At the current stage, ElasticDL focuses on the **training** part. We don't have our own or can't any reuse existed serving infrastructure to serve our trained models. Our target is to figure out the serving solution.
 
 ## Direction
+
+|                            | Master Storage | AllReduce |        Parameter Server       |
+|----------------------------|:--------------:|:---------:| ------------------------------|
+| Small or Medium Size Model |   SavedModel   | SavedModel|            SavedModel         |
+| Large Size Model           |      N/A       |    N/A    | Distributed Parameter Serving |
 
 Store the ElasticDL model in the **SavedModel** format.\
 [SavedModel](https://www.tensorflow.org/guide/saved_model?hl=zh_cn) is the universal serialization format for tensorflow models. It's language neutral and can be loaded by multiple frameworks (such as TFServing, TFLite, TensorFlow.js and so on). We choose to store the ElaticDL model into SavedModel format. In this way, we can leverage various mature solutions to serving our model in different scenarios.
