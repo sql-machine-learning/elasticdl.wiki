@@ -4,17 +4,24 @@
 
 Besides training, model serving is a very important part in the end-to-end machine learning lifecycle. Publishing the trained model as a service in production can make the model valuable in the real world.
 
-At the current stage, ElasticDL focuses on the **training** part. We don't have our own or can't any reuse existed serving infrastructure to serve our trained models. Our target is to figure out the serving solution.
+At the current stage, ElasticDL focuses on the **training** part. We don't have our own or can't reuse any existed serving infrastructure to serve our trained models. (Why?) Our target is to figure out the serving solution.
 
 ## Direction
 
-|                            | Master Storage | AllReduce |        Parameter Server       |
-|----------------------------|:--------------:|:---------:| ------------------------------|
-| Small or Medium Size Model |   SavedModel   | SavedModel|            SavedModel         |
-| Large Size Model           |      N/A       |    N/A    | Distributed Parameter Serving |
-
 Store the ElasticDL model in the **SavedModel** format.\
 [SavedModel](https://www.tensorflow.org/guide/saved_model?hl=zh_cn) is the universal serialization format for tensorflow models. It's language neutral and can be loaded by multiple frameworks (such as TFServing, TFLite, TensorFlow.js and so on). We choose to store the ElaticDL model into SavedModel format. In this way, we can leverage various mature solutions to serving our model in different scenarios.
+
+The model size varies from several kilobytes to several terabytes in different scenarios. We divide the model size into two categories: *Small or medium size* and *large size*. The small or medium size model can be loaded by a process, and the latter can not fit in a single process. Training and serving strategies will be different between these two cases. Please check the following table:
+
+|                            | Master Storage | AllReduce |            Parameter Server              |
+|----------------------------|:--------------:|:---------:| -----------------------------------------|
+| Small or Medium Size Model |   SavedModel   | SavedModel|               SavedModel                 |
+| Large Size Model           |      N/A       |    N/A    | Distributed Parameter Server for Serving |
+
+Distributed Parameter Server for Serving\
+This is for the case that the model can't fit in a single process. We partition the model variables into multiple shards, store them in distributed parameter server for serving. In the serving stage, the inference engine will execute the serving graph, query the variable values from distributed parameter server as needed and finish the calculation.\
+The latency and SLA requirement is higher in serving than training. The parameter server instance count is in proportion to the inferece traffic. And for serving, the parameter server only need look up the embedding table. It's simpler than training. We will separate the parameter servers between training and serving.\
+We will consider this solution in a separate design in the next step.
 
 ## Challenges
 
