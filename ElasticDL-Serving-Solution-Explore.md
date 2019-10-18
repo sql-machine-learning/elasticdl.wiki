@@ -30,8 +30,6 @@ We will consider this solution in a separate design in the next step.
 ## Ideas and Experiments
 **1. Custom an embedding layer to train with ElasticDL.Embedding and export model using SavedModel format with Keras.Layers.Embedding.**
 
-The custom embedding layer contains ElasticDL.Embedding instance and Keras.Layers.Embedding instance. It selects which embedding instance to use in `call` API by environment variable FRAMEWORK and SAVED_MODEL. In ElasticDL, the FRAMEWORK is set to "ElasticDL" and the SAVE_MODEL decides which layer is used. During training with ElasticDL, the SAVED_MODEL is set to "False". The custom layer uses Elastic.Embedding instance to call. After training, the SAVED_MODEL is set to `True`. Then, the Keras.Layers.Embedding instance will be used When `tf.saved_model.save` call the custom layer to export SavedModel. Meanwhile, the variables in Keras.Layers.Embedding instance will be replaced by the ElasticDL.Embedding. If not in ElasticDL, the FRAMEWORK is not set and the custom layer user Keras.Embedding to train and export model. 
-
 To verify the feasibility, we define a custom layer like:
 
 ```
@@ -132,6 +130,59 @@ The response
 So, we have verified that the custom layer can use ElasticDL.Embedding during training and use Keras.Embedding with variables in ElasticDL.Embedding to save model with SavedModel format.
 
 
+**2. Replace keras.layers.Embedding with Elastic.Embedding by keras.models.clone_model to create a new model.**
+```
+import tensorflow as tf
+from tensorflow import keras
+from elasticdl.python.elasticdl.layers.embedding import Embedding as edl_Embedding
+from tensorflow.keras.layers import Input, Embedding, Flatten, Dense
+
+def clone_function(layer):
+    if isinstance(layer, keras.layers.Embedding):
+        print(layer.output_dim)
+        output_dim = layer.output_dim
+        edl_layer = edl_Embedding(output_dim)
+        return edl_layer
+    return layer
+
+inputs = Input(shape=(10,))
+embedding = Embedding(10,4)(inputs)
+flatten = Flatten()(embedding)
+output = Dense(1, activation='sigmoid')(flatten)
+model = tf.keras.Model(inputs=[inputs], outputs=[output])
+new_model = keras.models.clone_model(model, clone_function=clone_function)
+```
+Then, we view layers in the model and new_model
+
+```
+for layer in model.layers:
+    print(layer)
+```
+The output:
+```
+<tensorflow.python.keras.engine.input_layer.InputLayer object at 0x13ea36b70>
+<tensorflow.python.keras.layers.embeddings.Embedding object at 0x13ea36ac8>
+<tensorflow.python.keras.layers.core.Flatten object at 0x13ea36278>
+<tensorflow.python.keras.layers.core.Dense object at 0x13ea36fd0>
+```
+
+```
+for layer in new_model.layers:
+    print(layer)
+```
+The output:
+```
+<tensorflow.python.keras.engine.input_layer.InputLayer object at 0x13e74d2b0>
+<elasticdl.python.elasticdl.layers.embedding.Embedding object at 0x13ea7e198>
+<tensorflow.python.keras.layers.core.Flatten object at 0x13ea36278>
+<tensorflow.python.keras.layers.core.Dense object at 0x13ea36fd0>
+```
+
+As shown, we succeed in replace the Keras.layers.Embedding with ElasticDL.Embedding in the new model. So, we can use the new model to train in ElasticDL and use the origin model
+to export SavedModel with embedding variables of ElasticDL.Embedding.
+
+However, Keras.models.clone_model can not be applied to Keras subclass model. If the user customize the model with Keras.layers.Embedding by subclassing the Keras.models.Model, we need to replace the Keras.layers.Embedding in other ways.
+
 ## Open Question
 
-* Is the following scenario possible? User writes tf.keras.layer.Embedding in the model definition. While running the model in ElasticDL, if PS is turned on, the keras native Embedding layer is replaced with ElasticDL.Embedding layer to interact with parameter server. In this way, user can write the model using TensorFlow native Api, but can execute in distributed way in ElasticDL. It's more user friendly.
+* Is the following scenario possible? User writes tf.keras.layer.Embedding in the model definition. While running the model in ElasticDL, if PS is turned on, the keras native Embedding layer is replaced with ElasticDL.Embedding layer to interact with parameter server. In this way, user can write the model using TensorFlow native Api, but can execute in distributed way in ElasticDL. It's more user friendly. 
