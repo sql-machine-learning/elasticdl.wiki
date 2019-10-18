@@ -176,7 +176,7 @@ for layer in new_model.layers:
 <tensorflow.python.keras.layers.core.Dense object at 0x13ea36fd0>
 ```
 
-As shown, we succeed in replace the Keras.layers.Embedding with ElasticDL.Embedding in the new model. So, we can use the new model to train in ElasticDL and use the origin model
+As shown, we succeed in replacing the Keras.layers.Embedding with ElasticDL.Embedding in the new model. So, we can use the new model to train in ElasticDL and use the origin model
 to export SavedModel with embedding variables of ElasticDL.Embedding.
 
 However, Keras.models.clone_model can not be applied to Keras subclass model. If the user customize the model with Keras.layers.Embedding by subclassing the Keras.models.Model, we need to replace the Keras.layers.Embedding in other ways.
