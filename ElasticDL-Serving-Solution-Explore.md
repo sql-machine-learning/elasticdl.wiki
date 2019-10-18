@@ -152,25 +152,23 @@ output = Dense(1, activation='sigmoid')(flatten)
 model = tf.keras.Model(inputs=[inputs], outputs=[output])
 new_model = keras.models.clone_model(model, clone_function=clone_function)
 ```
-Then, we view layers in the model and new_model
+Layers in the model:
 
 ```
 for layer in model.layers:
     print(layer)
 ```
-The output:
 ```
 <tensorflow.python.keras.engine.input_layer.InputLayer object at 0x13ea36b70>
 <tensorflow.python.keras.layers.embeddings.Embedding object at 0x13ea36ac8>
 <tensorflow.python.keras.layers.core.Flatten object at 0x13ea36278>
 <tensorflow.python.keras.layers.core.Dense object at 0x13ea36fd0>
 ```
-
+Layers in the new model
 ```
 for layer in new_model.layers:
     print(layer)
 ```
-The output:
 ```
 <tensorflow.python.keras.engine.input_layer.InputLayer object at 0x13e74d2b0>
 <elasticdl.python.elasticdl.layers.embedding.Embedding object at 0x13ea7e198>
