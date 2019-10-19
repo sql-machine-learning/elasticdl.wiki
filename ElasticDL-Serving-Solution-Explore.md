@@ -1,6 +1,6 @@
 ## Motivation
 
-Besides training, model serving is a very important part in the end-to-end machine learning lifecycle. Publishing the trained model as a service in production can make the model valuable in the real world.
+Besides training, model serving is an essential part an the end-to-end machine learning lifecycle. Publishing the trained model as a service in production can make the model valuable in the real world.
 
 At the current stage, ElasticDL focuses on the **training** part. We don't have our own or can't reuse any existed serving infrastructure to serve our trained models. (Why?) Our target is to figure out the serving solution.
 
