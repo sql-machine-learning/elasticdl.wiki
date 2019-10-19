@@ -130,7 +130,7 @@ The response
 So, we have verified that the custom layer can use ElasticDL.Embedding during training and use Keras.Embedding with variables in ElasticDL.Embedding to save model with SavedModel format.
 
 
-**2. Replace keras.layers.Embedding with Elastic.Embedding by keras.models.clone_model to create a new model.**
+**2. For the Sequential model and the Model class used with the functional API, we can clone a new model by keras.models.clone_model and replace keras.layers.Embedding with Elastic.Embedding.**
 ```
 import tensorflow as tf
 from tensorflow import keras
@@ -177,9 +177,54 @@ for layer in new_model.layers:
 ```
 
 As shown, we succeed in replacing the Keras.layers.Embedding with ElasticDL.Embedding in the new model. So, we can use the new model to train in ElasticDL and use the origin model
-to export SavedModel with embedding variables of ElasticDL.Embedding.
+to export SavedModel with embedding variables of ElasticDL.Embedding. But, the method will not work if the custom Layer class to make embedding.
 
-However, Keras.models.clone_model can not be applied to Keras subclass model. If the user customize the model with Keras.layers.Embedding by subclassing the Keras.models.Model, we need to replace the Keras.layers.Embedding in other ways.
+
+**3. For subclass model, we can replace the Keras.layers.Embedding attribute with Elastic.Embedding. **
+```
+import tensorflow as tf
+from tensorflow import keras
+from tensorflow.python.keras.engine import network
+from tensorflow.keras.layers import Input, Embedding, Flatten, Dense
+from elasticdl.python.elasticdl.layers.embedding import Embedding as edl_Embedding
+
+class MyModel(tf.keras.Model):
+    def __init__(self):
+        super(MyModel, self).__init__()
+        self.embedding = Embedding(10,4)
+        self.dense1 = tf.keras.layers.Dense(4, activation=tf.nn.relu)
+        self.dense2 = tf.keras.layers.Dense(5, activation=tf.nn.softmax)
+    def call(self, inputs):
+        embedding = self.embedding(inputs)
+        x = self.dense1(embedding)
+        return self.dense2(x)
+model = MyModel()
+```
+Layers in the origin model:
+```
+for layer in model.layers:
+    print(layer)
+```
+```
+<tensorflow.python.keras.layers.embeddings.Embedding object at 0x13b1e6b70>
+<tensorflow.python.keras.layers.core.Dense object at 0x13b1e6da0>
+<tensorflow.python.keras.layers.core.Dense object at 0x13b1d76a0>
+```
+
+Now, we replace model.embedding with Elastic.Embedding.
+```
+for attr_name, attr_value in model.__dict__.items():
+    if isinstance(attr_value, keras.layers.Embedding):
+        setattr(model, attr_name, edl_Embedding(attr_value.output_dim))
+for layer in model.layers:
+    print(layer)
+```
+```
+<tensorflow.python.keras.layers.core.Dense object at 0x13b1e6da0>
+<tensorflow.python.keras.layers.core.Dense object at 0x13b1d76a0>
+<elasticdl.python.elasticdl.layers.embedding.Embedding object at 0x13b1d2908>
+```
+Like the 2nd solution, the solution will not work for the custom layer class to make embedding.
 
 ## Open Question
 
