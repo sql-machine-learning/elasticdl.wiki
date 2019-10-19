@@ -33,7 +33,7 @@ We will consider this solution in a separate design in the next step.
 
 To verify the feasibility, we define a custom layer like:
 
-```
+```python
 import os
 import tensorflow as tf
 import numpy as np
@@ -86,7 +86,7 @@ class TestCustomEmbedding(layers.Layer):
 In the TestCustomEmbedding, the variables in Keras.Embedding instance will be replaced by values in variable.csv. The variable.csv mocks the variable values in ElasticDl.Embedding instance which can be gotten by grpc. 
 
 Then, we will define a Keras model with TestCustomEmbedding like as below:
-```
+```python
 inputs = Input(shape=(10,))
 embedding = TestCustomEmbedding(10,4)(inputs)
 flatten = Flatten()(embedding)
@@ -106,7 +106,7 @@ training output :  tf.Tensor([[0.48767245]], shape=(1, 1), dtype=float32)
 predict output :  tf.Tensor([[0.48767245]], shape=(1, 1), dtype=float32)
 ```
 The we set SAVE_MODEL to True and view the model output with the same input.
-```
+```python
 # save model in saved_model
 tf.saved_model.save(model, "./tmp/custom_embedding/123")
 os.environ['SAVED_MODEL'] = 'True'
@@ -132,7 +132,7 @@ So, we have verified that the custom layer can use ElasticDL.Embedding during tr
 
 
 **2. For the Sequential model and the Model class used with the functional API, we can clone a new model by keras.models.clone_model and replace keras.layers.Embedding with Elastic.Embedding.**
-```
+```python
 import tensorflow as tf
 from tensorflow import keras
 from elasticdl.python.elasticdl.layers.embedding import Embedding as edl_Embedding
@@ -155,7 +155,7 @@ new_model = keras.models.clone_model(model, clone_function=clone_function)
 ```
 Layers in the model:
 
-```
+```python
 for layer in model.layers:
     print(layer)
 ```
@@ -166,7 +166,7 @@ for layer in model.layers:
 <tensorflow.python.keras.layers.core.Dense object at 0x13ea36fd0>
 ```
 Layers in the new model
-```
+```python
 for layer in new_model.layers:
     print(layer)
 ```
@@ -182,7 +182,7 @@ to export SavedModel with embedding variables of ElasticDL.Embedding. But, the m
 
 
 **3. For subclass model, we can replace the Keras.layers.Embedding attribute with Elastic.Embedding.**
-```
+```python
 import tensorflow as tf
 from tensorflow import keras
 from tensorflow.python.keras.engine import network
@@ -202,7 +202,7 @@ class MyModel(tf.keras.Model):
 model = MyModel()
 ```
 Layers in the origin model:
-```
+```python
 for layer in model.layers:
     print(layer)
 ```
@@ -213,7 +213,7 @@ for layer in model.layers:
 ```
 
 Now, we replace model.embedding with Elastic.Embedding.
-```
+```python
 for attr_name, attr_value in model.__dict__.items():
     if isinstance(attr_value, keras.layers.Embedding):
         setattr(model, attr_name, edl_Embedding(attr_value.output_dim))
