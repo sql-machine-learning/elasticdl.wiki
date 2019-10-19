@@ -180,7 +180,7 @@ As shown, we succeed in replacing the Keras.layers.Embedding with ElasticDL.Embe
 to export SavedModel with embedding variables of ElasticDL.Embedding. But, the method will not work if the custom Layer class to make embedding.
 
 
-**3. For subclass model, we can replace the Keras.layers.Embedding attribute with Elastic.Embedding. **
+**3. For subclass model, we can replace the Keras.layers.Embedding attribute with Elastic.Embedding.**
 ```
 import tensorflow as tf
 from tensorflow import keras
