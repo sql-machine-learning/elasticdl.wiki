@@ -31,7 +31,7 @@ We will consider this solution in a separate design in the next step.
 
 **1. Customize an embedding layer to train with ElasticDL.Embedding and export model using SavedModel format with Keras.Layers.Embedding.**
 
-To verify the feasibility, we define a custom layer like:
+To verify the feasibility, we define a custom layer like this:
 
 ```python
 import os
