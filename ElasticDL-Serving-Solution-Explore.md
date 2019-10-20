@@ -126,7 +126,7 @@ The output
 predict output in saved_model :  tf.Tensor([[0.99985003]], shape=(1, 1), dtype=float32)
 ```
 
-The, we publish a service with the SavedModel by by [tf-serving](https://www.tensorflow.org/tfx/serving/docker). Then request the server with the same input values.
+We publish a service with the SavedModel using [tf-serving](https://www.tensorflow.org/tfx/serving/docker). And then we send request to the server with the same input values.
 
 ```bash
 curl -d '{"instances": [[1,2,3,4,1,1,1,1,1,0]]}' -X POST http://localhost:8501/v1/models/model:predict
