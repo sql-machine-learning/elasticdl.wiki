@@ -28,7 +28,60 @@ We will consider this solution in a separate design in the next step.
   But in the stage of saving model, the customized ElasticDL.Embedding layer is not mapped to any native TensorFlow op and can't be saved into SavedModel. The embedding vectors stored in parameter server are lost. The embedding look up can't work in the serving process.
 
 ## Ideas and Experiments
-**1. Customize an embedding layer to train with ElasticDL.Embedding and export model using SavedModel format with Keras.Layers.Embedding.**
+**1. Save model with feature columns to serve.**
+```
+import time
+import numpy as np
+import tensorflow as tf 
+
+def get_feature_columns():
+    age = tf.feature_column.numeric_column("age", dtype=tf.int64)
+    education = tf.feature_column.categorical_column_with_hash_bucket(
+        'education', hash_bucket_size=4)
+    education_one_hot = tf.feature_column.indicator_column(education)
+    
+    return [age, education_one_hot]
+
+def get_input_layer():
+    input_layers = {}
+    input_layers['age'] = tf.keras.layers.Input(name='age', shape=(1,), dtype=tf.int64)
+    input_layers['education'] = tf.keras.layers.Input(name='education', shape=(1,), dtype=tf.string)
+    return input_layers
+
+def custom_model(feature_columns):
+    input_layers = get_input_layer()
+    dense_feature = tf.keras.layers.DenseFeatures(feature_columns=feat_cols)(input_layers)
+    dense = tf.keras.layers.Dense(10, activation='relu')(dense_feature)
+    dense = tf.keras.layers.Dense(1, activation='sigmoid')(dense)
+    return tf.keras.models.Model(inputs=input_layers, outputs=dense)
+
+feat_cols = get_feature_columns()
+model = custom_model(feat_cols)  
+output = model.call({'age':tf.constant([[10],[16]]),
+                     'education':tf.constant([['Bachelors'],['Master']])})
+print(output)
+
+export_dir = './saved_models/feature_columns/{}'.format(int(time.time()))
+tf.saved_model.save(model, export_dir=export_dir)  
+```
+the outputs of model.call is 
+```
+tf.Tensor(
+[[0.6658912 ]
+ [0.73223007]], shape=(2, 1), dtype=float32)
+```
+
+Then we test the outputs of tf-serving with the model.
+```
+>> curl -d '{"instances": [{"age":[10],"education":["Bachelors"]}]}' -X POST http://localhost:8501/v1/models/model:predict
+
+{
+    "predictions": [[0.665891171]
+    ]
+}
+```
+
+**2. Customize an embedding layer to train with ElasticDL.Embedding and export model using SavedModel format with Keras.Layers.Embedding.**
 
 To verify the feasibility, we define a custom layer like:
 
@@ -130,7 +183,7 @@ The response
 So, we have verified that the custom layer can use ElasticDL.Embedding during training and use Keras.Embedding with variables in ElasticDL.Embedding to save model with SavedModel format.
 
 
-**2. For the Sequential model and the Model class used with the functional API, we can clone a new model by keras.models.clone_model and replace keras.layers.Embedding with Elastic.Embedding.**
+**3. For the Sequential model and the Model class used with the functional API, we can clone a new model by keras.models.clone_model and replace keras.layers.Embedding with Elastic.Embedding.**
 ```
 import tensorflow as tf
 from tensorflow import keras
@@ -180,7 +233,7 @@ As shown, we succeed in replacing the Keras.layers.Embedding with ElasticDL.Embe
 to export SavedModel with embedding variables of ElasticDL.Embedding. But, the method will not work if the custom Layer class to make embedding.
 
 
-**3. For subclass model, we can replace the Keras.layers.Embedding attribute with Elastic.Embedding.**
+**4. For subclass model, we can replace the Keras.layers.Embedding attribute with Elastic.Embedding.**
 ```
 import tensorflow as tf
 from tensorflow import keras
