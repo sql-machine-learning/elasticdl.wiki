@@ -18,8 +18,12 @@ The model size varies from several kilobytes to several terabytes. We divide the
 
 **Distributed Parameter Server for Serving**\
 This is for the case of large size model. We partition the model variables into multiple shards, store them in distributed parameter server for serving. In the serving stage, the inference engine will execute the serving graph, query the variable values from the distributed parameter server as needed and finish the calculation.\
-Compared with training, the latency and SLA requirement is higher for serving. The parameter server instance count is in proportion to the QPS of the inference traffic. And for serving, the parameter server only needs look up the static embedding table. It's simpler than training. We will separate the parameter servers between training and serving.\
-We will consider this solution in a separate design in the next step.
+Parameter servers differs between training and serving:
+
+* The latency and SLA requirement is higher for serving.
+* The serving ps instance count is in proportion to the QPS of the inference traffic. The training ps has fixed instance count.
+* The serving ps only provide the function of static embedding table look up. The training ps need aggregate the gradient and update the variables. The serving ps is simpler.
+We will consider the distributed serving parameter server in a separate design in the next step.
 
 ## Challenges
 
