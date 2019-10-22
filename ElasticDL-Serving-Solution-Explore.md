@@ -1,15 +1,15 @@
 ## Motivation
 
-Besides training, model serving is a very important part in the end-to-end machine learning lifecycle. Publishing the trained model as a service in production can make the model valuable in the real world.
+Model serving is an essential part in an end-to-end machine learning lifecycle. Publishing the trained model as a service in production can make it valuable in the real world.
 
-At the current stage, ElasticDL focuses on the **training** part. We don't have our own or can't reuse any existed serving infrastructure to serve our trained models. (Why?) Our target is to figure out the serving solution.
+At the current stage, ElasticDL focuses on the **training** part. We don't have our own or can't reuse any existed serving infrastructure to serve our trained models. (Why?) Our target is to figure out the serving solution of ElasticDL.
 
 ## Direction
 
 Store the ElasticDL model in the **SavedModel** format.\
 [SavedModel](https://www.tensorflow.org/guide/saved_model?hl=zh_cn) is the universal serialization format for tensorflow models. It's language neutral and can be loaded by multiple frameworks (such as TFServing, TFLite, TensorFlow.js and so on). We choose to store the ElaticDL model into SavedModel format. In this way, we can leverage various mature solutions to serving our model in different scenarios.
 
-The model size varies from several kilobytes to several terabytes in different scenarios. We divide the model size into two categories: *Small or medium size* and *large size*. The small or medium size model can be loaded by a process, and the latter can not fit in a single process. Training and serving strategies will be different between these two cases. Please check the following table:
+The model size varies from several kilobytes to several terabytes. We divide the model size into two categories: *Small or medium size* and *large size*. The small or medium size model can be loaded by a process, and the latter can not fit in a single process. Training and serving strategies will be different between these two cases. Please check the following table:
 
 |                            | Master Central Storage | AllReduce |            Parameter Server              |
 |----------------------------|:----------------------:|:---------:| -----------------------------------------|
@@ -17,9 +17,13 @@ The model size varies from several kilobytes to several terabytes in different s
 | Large Size Model           |           N/A          |    N/A    | Distributed Parameter Server for Serving |
 
 **Distributed Parameter Server for Serving**\
-This is for the case that the model can't fit in a single process. We partition the model variables into multiple shards, store them in distributed parameter server for serving. In the serving stage, the inference engine will execute the serving graph, query the variable values from distributed parameter server as needed and finish the calculation.\
-The latency and SLA requirement is higher for serving compared with training. The parameter server instance count is in proportion to the QPS of the inference traffic. And for serving, the parameter server only needs look up the static embedding table. It's simpler than training. We will separate the parameter servers between training and serving.\
-We will consider this solution in a separate design in the next step.
+This is for the case of large size model. We partition the model variables into multiple shards, store them in distributed parameter server for serving. In the serving stage, the inference engine will execute the serving graph, query the variable values from the distributed parameter server as needed and finish the calculation.\
+Parameter servers differs between training and serving:
+
+* The latency and SLA requirement is higher for serving.
+* The serving ps instance count is in proportion to the QPS of the inference traffic. The training ps has fixed instance count.
+* The serving ps only provide the function of static embedding table look up. The training ps need aggregate the gradient and update the variables. The serving ps is simpler.
+We will consider the distributed serving parameter server in a separate design in the next step.
 
 ## Challenges
 
@@ -86,9 +90,9 @@ Then we test the outputs of tf-serving with the model.
 
 **2. Customize an embedding layer to train with ElasticDL.Embedding and export model using SavedModel format with Keras.Layers.Embedding.**
 
-To verify the feasibility, we define a custom layer like:
+To verify the feasibility, we define a custom layer like this:
 
-```
+```python
 import os
 import tensorflow as tf
 import numpy as np
@@ -109,39 +113,41 @@ class TestCustomEmbedding(layers.Layer):
         self.output_dim = output_dim
         self.edl_embedding_layer = elasticDL_Embedding(self.output_dim)
         self.keras_embedding_layer = Embedding(self.input_dim, self.output_dim)
-    
+
     def call(self, inputs):
         is_exporting_saved_model = s.getenv('SAVED_MODEL')=='True'
         is_elastic = os.getenv('FRAMEWORK') == 'ElasticDL'
-            
+
         def _true_fn(inputs):
             _replace_weights_with_edl()
             out = self.keras_embedding_layer(inputs)
             return out
-        
+
         def _false_fn(inputs):
             if is_elastic:
                 out = self.edl_embedding_layer(inputs)
             else:
                 out = self.keras_embedding_layer(inputs)
             return out
-        
+
         def _replace_weights_with_edl():
             import pandas as pd
             var_values = pd.read_csv('variable.csv')
             custom_param = var_values.values
             for var in self.keras_embedding_layer.trainable_variables:
                 var.assign(custom_param)
-        
+
         return tf_utils.smart_cond(is_exporting_saved_model,
                                    lambda: _true_fn(inputs),
                                    lambda: _false_fn(inputs)
                                   )
 ```
-In the TestCustomEmbedding, the variables in Keras.Embedding instance will be replaced by values in variable.csv. The variable.csv mocks the variable values in ElasticDl.Embedding instance which can be gotten by grpc. 
+
+In the TestCustomEmbedding, the variables in Keras.Embedding instance will be replaced by values in variable.csv. The variable.csv mocks the variable values in ElasticDl.Embedding instance which can be gotten by grpc.
 
 Then, we will define a Keras model with TestCustomEmbedding like as below:
-```
+
+```python
 inputs = Input(shape=(10,))
 embedding = TestCustomEmbedding(10,4)(inputs)
 flatten = Flatten()(embedding)
@@ -155,39 +161,49 @@ print('training output : ', output)
 output = model.call(input_array)
 print('predict output : ',output)
 ```
-The output 
+
+The output is:
+
 ```
 training output :  tf.Tensor([[0.48767245]], shape=(1, 1), dtype=float32)
 predict output :  tf.Tensor([[0.48767245]], shape=(1, 1), dtype=float32)
 ```
+
 The we set SAVE_MODEL to True and view the model output with the same input.
-```
+
+```python
 # save model in saved_model
 tf.saved_model.save(model, "./tmp/custom_embedding/123")
 os.environ['SAVED_MODEL'] = 'True'
 output = model.call(input_array)
 print('predict output in saved_model : ', output)
 ```
+
 The output
+
 ```
 predict output in saved_model :  tf.Tensor([[0.99985003]], shape=(1, 1), dtype=float32)
 ```
 
-The, we publish a service with the SavedModel by by [tf-serving](https://www.tensorflow.org/tfx/serving/docker). Then request the server with the same input values.
-```
+We publish a service with the SavedModel using [tf-serving](https://www.tensorflow.org/tfx/serving/docker). And then we send request to the server with the same input values.
+
+```bash
 curl -d '{"instances": [[1,2,3,4,1,1,1,1,1,0]]}' -X POST http://localhost:8501/v1/models/model:predict
 ```
-The response 
-```
+
+The response
+
+```json
 {
     "predictions": [[0.999850035]]
 }
 ```
+
 So, we have verified that the custom layer can use ElasticDL.Embedding during training and use Keras.Embedding with variables in ElasticDL.Embedding to save model with SavedModel format.
 
 
 **3. For the Sequential model and the Model class used with the functional API, we can clone a new model by keras.models.clone_model and replace keras.layers.Embedding with Elastic.Embedding.**
-```
+```python
 import tensorflow as tf
 from tensorflow import keras
 from elasticdl.python.elasticdl.layers.embedding import Embedding as edl_Embedding
@@ -208,23 +224,28 @@ output = Dense(1, activation='sigmoid')(flatten)
 model = tf.keras.Model(inputs=[inputs], outputs=[output])
 new_model = keras.models.clone_model(model, clone_function=clone_function)
 ```
+
 Layers in the model:
 
-```
+```python
 for layer in model.layers:
     print(layer)
 ```
+
 ```
 <tensorflow.python.keras.engine.input_layer.InputLayer object at 0x13ea36b70>
 <tensorflow.python.keras.layers.embeddings.Embedding object at 0x13ea36ac8>
 <tensorflow.python.keras.layers.core.Flatten object at 0x13ea36278>
 <tensorflow.python.keras.layers.core.Dense object at 0x13ea36fd0>
 ```
+
 Layers in the new model
-```
+
+```python
 for layer in new_model.layers:
     print(layer)
 ```
+
 ```
 <tensorflow.python.keras.engine.input_layer.InputLayer object at 0x13e74d2b0>
 <elasticdl.python.elasticdl.layers.embedding.Embedding object at 0x13ea7e198>
@@ -235,9 +256,8 @@ for layer in new_model.layers:
 As shown, we succeed in replacing the Keras.layers.Embedding with ElasticDL.Embedding in the new model. So, we can use the new model to train in ElasticDL and use the origin model
 to export SavedModel with embedding variables of ElasticDL.Embedding. But, the method will not work if the custom Layer class to make embedding.
 
-
 **4. For subclass model, we can replace the Keras.layers.Embedding attribute with Elastic.Embedding.**
-```
+```python
 import tensorflow as tf
 from tensorflow import keras
 from tensorflow.python.keras.engine import network
@@ -256,11 +276,14 @@ class MyModel(tf.keras.Model):
         return self.dense2(x)
 model = MyModel()
 ```
+
 Layers in the origin model:
-```
+
+```python
 for layer in model.layers:
     print(layer)
 ```
+
 ```
 <tensorflow.python.keras.layers.embeddings.Embedding object at 0x13b1e6b70>
 <tensorflow.python.keras.layers.core.Dense object at 0x13b1e6da0>
@@ -268,19 +291,22 @@ for layer in model.layers:
 ```
 
 Now, we replace model.embedding with Elastic.Embedding.
-```
+
+```python
 for attr_name, attr_value in model.__dict__.items():
     if isinstance(attr_value, keras.layers.Embedding):
         setattr(model, attr_name, edl_Embedding(attr_value.output_dim))
 for layer in model.layers:
     print(layer)
 ```
+
 ```
 <tensorflow.python.keras.layers.core.Dense object at 0x13b1e6da0>
 <tensorflow.python.keras.layers.core.Dense object at 0x13b1d76a0>
 <elasticdl.python.elasticdl.layers.embedding.Embedding object at 0x13b1d2908>
 ```
-Like the 2nd solution, the solution will not work for the custom layer class to make embedding.
+
+Like the 3nd solution, the solution will not work for the custom layer class to make embedding.
 
 ### Add inputs for sequential and subclass model in ElasticDL
 The Keras sequential and subclass model instance does not have inputs and outputs when the model instance is created. Keras will build the model with inputs and outputs when the model  call the `fit`. So, SavedModel will generate input and output signatures for tf-serving based those inputs and outputs. However, ElasticDL does not call the `fit` API and directly call `call` API to execute forward-pass computation. The model does not have inputs and outputs after completing training. We should add inputs and outputs to the model before using SavedModel to save.
@@ -377,11 +403,6 @@ model inputs:  {'age': <tf.Tensor 'age_6:0' shape=(None, 1) dtype=int32>, 'educa
 model outputs: [<tf.Tensor 'my_model_4/Identity:0' shape=(None, 1) dtype=float32>]
 ```
 
-
-
-
-
-
 ## Open Question
 
-* Is the following scenario possible? User writes tf.keras.layer.Embedding in the model definition. While running the model in ElasticDL, if PS is turned on, the keras native Embedding layer is replaced with ElasticDL.Embedding layer to interact with parameter server. In this way, user can write the model using TensorFlow native Api, but can execute in distributed way in ElasticDL. It's more user friendly. 
+* Is the following scenario possible? User writes tf.keras.layer.Embedding in the model definition. While running the model in ElasticDL, if PS is turned on, the keras native Embedding layer is replaced with ElasticDL.Embedding layer to interact with parameter server. In this way, user can write the model using TensorFlow native Api, but can execute in distributed way in ElasticDL. It's more user friendly.
