@@ -27,7 +27,10 @@ We will consider this solution in a separate design in the next step.
   For the model of large size, we are designing parameter server to restore the variables and embeddings. Currently we use Redis as a temporary solution. In our model definition, we use ElasticDL.Embedding instead of tf.keras.layers.Embedding to interact with our parameter server. ElasticDL.Embedding use tf.py_function to invoke Rpc to call the parameter server.\
   But in the stage of saving model, the customized ElasticDL.Embedding layer is not mapped to any native TensorFlow op and can't be saved into SavedModel. The embedding vectors stored in parameter server are lost. The embedding look up can't work in the serving process.
 
-## Ideas and Experiments
+## Ideas and Experiments 
+
+### Export SavedModel for elasticdl.layers.Embedding
+
 **1. Save model with feature columns to serve.**
 ```
 import time
@@ -278,6 +281,106 @@ for layer in model.layers:
 <elasticdl.python.elasticdl.layers.embedding.Embedding object at 0x13b1d2908>
 ```
 Like the 2nd solution, the solution will not work for the custom layer class to make embedding.
+
+### Add inputs for sequential and subclass model in ElasticDL
+The Keras sequential and subclass model instance does not have inputs and outputs when the model instance is created. Keras will build the model with inputs and outputs when the model  call the `fit`. So, SavedModel will generate input and output signatures for tf-serving based those inputs and outputs. However, ElasticDL does not call the `fit` API and directly call `call` API to execute forward-pass computation. The model does not have inputs and outputs after completing training. We should add inputs and outputs to the model before using SavedModel to save.
+
+We make experiments for sequential and subclass model to verify that we can add inputs and outputs to the model by dataset.
+
+Firstly, we define function to get dataset and feature columns.
+
+```python
+import numpy as np
+import tensorflow as tf 
+import pandas as pd 
+
+def get_dataset():
+    y_labels = np.array([1,1,0,0,1])
+    x_data = pd.DataFrame({'age':[14,56,78,38,80],
+                           'education':['Bachelors','Master','Some-college','Bachelors','Master']})
+    dataset = tf.data.Dataset.from_tensor_slices((dict(x_data), y_labels))
+    dataset = dataset.shuffle(len(x_data)).batch(4)
+    return dataset
+
+
+def get_feature_columns():
+    age = tf.feature_column.numeric_column("age", dtype=tf.int64)
+    education = tf.feature_column.categorical_column_with_hash_bucket(
+        'education', hash_bucket_size=4)
+    education_one_hot = tf.feature_column.indicator_column(education)
+    
+    return [age, education_one_hot]
+```
+
+Then, we verify a solution for sequential model.
+```python
+feat_cols = get_feature_columns()
+dataset = get_dataset()
+
+model = tf.keras.Sequential([
+    tf.keras.layers.DenseFeatures(feature_columns=feat_cols),
+    tf.keras.layers.Dense(10, activation='relu'),
+    tf.keras.layers.Dense(10, activation='relu'),
+    tf.keras.layers.Dense(1, activation='sigmoid')
+    ])
+print("model inputs: ", model.inputs)
+```
+```
+model inputs:  []
+model outputs: []
+```
+
+Then, we build the model with dataset by `_build_model_with_inputs`.
+```python
+model._build_model_with_inputs(inputs=dataset, targets=None)
+print("model inputs: ", model.inputs)
+print("model outputs: ", model.outputs)
+```
+
+```
+model inputs:  {'age': <tf.Tensor 'age_5:0' shape=(None, 1) dtype=int32>, 'education': <tf.Tensor 'education_3:0' shape=(None, 1) dtype=string>}
+model outputs:  [<tf.Tensor 'sequential_3/Identity:0' shape=(None, 1) dtype=float32>]
+```
+
+Finally, we verify a solution for subclass model.
+```python
+import tensorflow as tf
+
+class MyModel(tf.keras.Model):
+    def __init__(self, feature_columns):
+        super(MyModel, self).__init__()
+        self.dense_feature = tf.keras.layers.DenseFeatures(feature_columns=feature_columns)
+        self.dense1 = tf.keras.layers.Dense(4, activation=tf.nn.relu)
+        self.dense2 = tf.keras.layers.Dense(1, activation=tf.nn.softmax)
+    def call(self, inputs):
+        dense_feature = self.dense_feature(inputs)
+        dense1 = self.dense1(dense_feature)
+        dense2 = self.dense2(dense1)
+        return dense2
+
+feat_cols = get_feature_columns()
+model = MyModel(feat_cols)
+print("model inputs: ", model.inputs)
+print("model outputs:", model.outputs)
+```
+```
+model inputs:  []
+model outputs: []
+```
+```python
+model._build_model_with_inputs(inputs=dataset, targets=None)
+print("model inputs: ", model.inputs)
+print("model outputs:", model.outputs)
+```
+```
+model inputs:  {'age': <tf.Tensor 'age_6:0' shape=(None, 1) dtype=int32>, 'education': <tf.Tensor 'education_4:0' shape=(None, 1) dtype=string>}
+model outputs: [<tf.Tensor 'my_model_4/Identity:0' shape=(None, 1) dtype=float32>]
+```
+
+
+
+
+
 
 ## Open Question
 
