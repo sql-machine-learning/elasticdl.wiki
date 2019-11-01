@@ -4,7 +4,7 @@ test setup: CUDA 10.0, NCCL 2.2.13
 
 Two processes on a machine with two P100 GPUs. Process 0 creates an `ncclUniqueId` and saves it to a file. Process 1 reads the `ncclUniqueId` from the file. Then both processes call `ncclCommInitRank` with this `ncclUniqueId`. After initialization, both processes start to doing `ncclAllReduce` continuously in a loop.
 
-After killing one process, the other process will hang in `ncclAllReduce` all. Killing it is the only way out.
+After killing one process, the other process will hang in `ncclAllReduce` call. Killing it is the only way out.
 
 ## Code
 nccltest.cpp
