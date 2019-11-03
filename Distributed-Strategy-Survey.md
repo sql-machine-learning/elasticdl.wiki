@@ -6,7 +6,7 @@ PyTorch provides a module called `torch.distributed` to support communication be
 
 ### Low Level API
 
-PyTorch provides some comminication API in `torch.distributed module`.
+PyTorch provides some communication API in `torch.distributed module`.
 
 - API doc: https://pytorch.org/docs/stable/distributed.html
 - tutorial doc: https://pytorch.org/tutorials/intermediate/dist_tuto.html
@@ -35,11 +35,11 @@ Following are some supported collective communication primitives:
 
 ### High Level API
 
-We could use the low level APIs as basic building blocks to implement our own distributed strageties.
+We could use the low level APIs as basic building blocks to implement our own distributed strategies.
 
 **Example 1**
 
-Implement an our own ring-allreduce API using point-to-point comminucation APIs: https://pytorch.org/tutorials/intermediate/dist_tuto.html#our-own-ring-allreduce
+Implement our own ring-allreduce API using point-to-point communication APIs: https://pytorch.org/tutorials/intermediate/dist_tuto.html#our-own-ring-allreduce
 
 **Example 2**
 
@@ -48,9 +48,9 @@ Implement an our own ring-allreduce API using point-to-point comminucation APIs:
 
 ## TensorFlow 2.0
 
-TensorFlow 2.0 provides `tf.distributed.Stragety` module, which tries to hide the communication details from the users.
+TensorFlow 2.0 provides `tf.distributed.Strategy` module, which tries to hide the communication details from the users.
 
-Following are several startegies:
+Following are several strategies:
 
 - MirroredStrategy
 - TPUStrategy
@@ -88,9 +88,33 @@ with mirrored_strategy.scope():
     print(train_step(inputs))
 ```
 
-From the example, we could see that the communication details are hided.
+From the example, we could see that the communication details are hidden.
 
 
 ## ElasticDL
 
-ElasticDL makes customized optimization for some models(such as an model with big embedding table). Besides, it's a Kubernetes native framework, which addresses on fault-tolerance and elastic scheduling. So, we decide to implement the communication stragety in Python ourselves.
+ElasticDL makes customized optimization for some models(such as a model with a big embedding table). Besides, it's a Kubernetes native framework, which addresses on fault-tolerance and elastic scheduling. So, we decide to implement the communication strategy in Python ourselves.
+
+In TensorFlow 2.0, the `tape.gradient` API will return a list of future objects. 
+
+```python
+grads = tape.gradient(loss, model.trainable_variables)
+```
+
+Until calling `tensor.numpy()`, will we get the value of corresponding gradient tensor. The order of the `grads` is the same as `model.trainable_variables`. We write the following codes to realize the overlapping of backward computation and optimize communication.
+
+```python
+grads = tape.gradient(loss, model.trainable_variables)
+grads.reverse()
+for grad in grads:
+  grad_t = grad.numpy()
+  send_to_ps_in_another_thread(grad_t)
+```
+
+**Note**
+
+In the allreduce strategy, we usually train a model with GPU. Please note that `grad.numpy()` will copy the gradients from GPU to CPU. We have to find another solution to avoid this time-consuming copy.
+
+
+
+
