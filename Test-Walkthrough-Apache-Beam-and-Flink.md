@@ -3,7 +3,7 @@
 ## Setup Clusters
 
 1. Setup Local Flink Cluster: https://ci.apache.org/projects/flink/flink-docs-release-1.8/tutorials/local_setup.html
-2. Setup Kubernetes Flink Cluster: https://ci.apache.org/projects/flink/flink-docs-release-1.8/ops/deployment/kubernetes.html
+2. Setup Kubernetes Flink Cluster using Minikube: https://ci.apache.org/projects/flink/flink-docs-release-1.8/ops/deployment/kubernetes.html
 
 ## Verify Clusters
 
@@ -11,12 +11,12 @@ Execute command “./bin/flink run examples/streaming/WordCount.jar”. Both Loc
 
 ## Apache Beam Flink Runner
 
-Instrution: https://beam.apache.org/documentation/runners/flink/
+Instruction: https://beam.apache.org/documentation/runners/flink/
 
 Sample Pipeline Code:
 
 ```python
-import apache_beam as beam 
+import apache_beam as beam
 from apache_beam.options.pipeline_options import PipelineOptions
 
 options = PipelineOptions([
