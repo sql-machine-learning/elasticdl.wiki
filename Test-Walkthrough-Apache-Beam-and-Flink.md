@@ -35,7 +35,7 @@ with beam.Pipeline(options=options) as pipeline:
 ```
 
 Verfiy different environment_type in Python SDK Harness Configuration  
-**environment_type=LOOKBACK**
+**environment_type=LOOPBACK**
 
 1. Run pipeline on local cluster: Works Fine
 2. Run pipeline on K8S cluster, Exceptions are thrown:  
