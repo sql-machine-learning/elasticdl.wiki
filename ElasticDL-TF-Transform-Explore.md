@@ -5,10 +5,34 @@
 Data preprocess is an important part before model training in the entire ML pipeline.
 Consistency between offline and online.
 
-Analyzer
-Inter Column Calculation
+Feature Column Api can do a part of Transform work. But it can't cover all the feature engineering requirements. Especially in the following two aspects:
+##### Analyzer
+Let's take scaling one column of dense data to [0, 1) for example.
+
+Feature Column
+```python
+import tensorflow as tf
+def _scale_age_to_0_1(input_tensor):
+    min_age = 1
+    max_age = 100
+    return (input_tensor - min_age) / max_age
+tf.feature_column.numeric_column('age', normalizer_fn=_scale_age_to_0_1)
+```
+
+TensorFlow Transform
+```python
+import tensorflow_transform as tft
+outputs['age'] = tft.scale_to_0_1(inputs['age'])
+```
+
+For the feature column case, we need define the min and max value of column age as constants in the code. It's common that we refit the model using the latest data. The statistic value will change from the data from different days. It's impractical to update these value in the code everyday for the daily job.  
+For the TF Transform case, we only use just one Api tft.scale_to_0_1. TF Transform will analyze the whole dataset at first, calculate the min and max. After getting the analysis result, it then transform the data.
+
+##### Inter Columns Calculation
 
 ## Challenges
+
+
 
 ## Integration with SQLFlow
 
