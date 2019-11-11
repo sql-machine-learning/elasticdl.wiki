@@ -40,7 +40,7 @@ def train(model, dataset, optimizer):
             prediction = model(x)
             loss = loss_fn(prediction, y)
         gradients = tape.gradient(loss, model.trainable_variables)
-        for grad in reverse(gradients):
+        for grad in reversed(gradients):
             push_to_ps(grad)
 ```
 
@@ -53,7 +53,7 @@ def train(model, dataset, optimizer):
             prediction = model(x)
             loss = loss_fn(prediction, y)
         gradients = tape.gradient(loss, model.trainable_variables)
-        for grad in reverse(gradients):
+        for grad in reversed(gradients):
             allreduce_average(grad)
         optimizer.apply_gradients(zip(gradients, model.trainable_variables))
 ```
