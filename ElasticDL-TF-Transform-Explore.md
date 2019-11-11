@@ -5,9 +5,9 @@
 Data preprocess is an important part before model training in the entire ML pipeline.
 Keep consistency between offline and online.
 
-Feature Column Api can do a part of Transform work. But it can't cover all the feature engineering requirements. Especially in the following two aspects:
+Is feature column enough for this work? Feature Column Api can do a part of Transform work. But it can't cover all the feature engineering requirements. Especially in the following two aspects:
 
-##### Analyzer
+### Analyzer
 Let's take scaling one column of dense data to [0, 1) for example.
 
 Feature Column
@@ -29,7 +29,7 @@ outputs['age'] = tft.scale_to_0_1(inputs['age'])
 For the feature column case, we need define the min and max value of column age as constants in the code. It's common that we refit the model using the latest data. The statistic value will change from the data from different days. It's impractical to update these value in the code everyday for the daily job.  
 For the TF Transform case, we only use just one Api tft.scale_to_0_1. TF Transform will analyze the whole dataset at first, calculate the min and max. After getting the analysis result, it then transform the data.
 
-##### Inter Columns Calculation
+### Inter Columns Calculation
 From [feature column Api doc](https://tensorflow.google.cn/api_docs/python/tf/feature_column), except cross_column, all the other columns only execute the transform on just one column of data. We can't implement inter columns calculation using Feature Column Api just as follows:
 
 ```python
@@ -38,6 +38,8 @@ column_new = column_a * column_b
 
 ## Challenges
 
+### Apache Beam and Runtime Engine
+[Walkthrough Issues](Test-Walkthrough-Apache-Beam-and-Flink.md)
 
 ## Integration with SQLFlow
 
