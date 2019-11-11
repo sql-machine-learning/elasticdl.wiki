@@ -16,7 +16,7 @@ import tensorflow as tf
 def _scale_age_to_0_1(input_tensor):
     min_age = 1
     max_age = 100
-    return (input_tensor - min_age) / max_age
+    return (input_tensor - min_age) / (max_age - min_age)
 tf.feature_column.numeric_column('age', normalizer_fn=_scale_age_to_0_1)
 ```
 
