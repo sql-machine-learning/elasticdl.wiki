@@ -3,7 +3,7 @@
 ## Why TF-Transform in ElasticDL
 
 Data preprocess is an important part before model training in the entire ML pipeline.
-Consistency between offline and online.
+Keep consistency between offline and online.
 
 Feature Column Api can do a part of Transform work. But it can't cover all the feature engineering requirements. Especially in the following two aspects:
 
