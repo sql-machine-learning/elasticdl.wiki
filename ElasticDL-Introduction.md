@@ -1,4 +1,4 @@
-# ElasticDL
+# ElasticDL Introduction
 
 ElasticDL is a Kubernetes-native deep learning framework that supports fault-tolerance and elastic scheduling.
 
