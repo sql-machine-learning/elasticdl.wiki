@@ -30,6 +30,12 @@ For the TF Transform case, we only use just one Api tft.scale_to_0_1. TF Transfo
 
 ##### Inter Columns Calculation
 
+From [feature column Api doc](https://tensorflow.google.cn/api_docs/python/tf/feature_column), except cross_column, all the other columns only execute the transform on just one column of data. We can't implement inter columns calculation using Feature Column Api just as follows:
+
+```python
+column_new = column_a * column_b
+```
+
 ## Challenges
 
 
