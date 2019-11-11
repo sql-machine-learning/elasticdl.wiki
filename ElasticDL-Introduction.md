@@ -94,6 +94,6 @@ def train(model, device, train_loader, optimizer):
 
 ## Integrating with SQLFLow
 
-SQLFlow is a bridge that connects a SQL engine, e.g. MySQL, Hive or MaxCompute, with TensorFlow, XGBoost and other machine learning toolkits. SQLFlow extends the SQL syntax to enable model training, prediction and model explanation.
+[SQLFlow](https://github.com/sql-machine-learning/sqlflow) is a bridge that connects a SQL engine, e.g. MySQL, Hive or MaxCompute, with TensorFlow, XGBoost and other machine learning toolkits. SQLFlow extends the SQL syntax to enable model training, prediction and model explanation.
 
 SQLFlow translates a SQL program, perhaps with extended SQL syntax for AI, into a workflow. The workflow describes how to launch an ElasticDL job.
