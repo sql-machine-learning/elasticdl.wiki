@@ -20,7 +20,7 @@ def _scale_age_to_0_1(input_tensor):
 tf.feature_column.numeric_column('age', normalizer_fn=_scale_age_to_0_1)
 ```
 
-We need define the min and max value of column age as constants in the code. It's common that we will refit the model using the latest data everyday. The statistic value varies in the data of different days. It's impractical to update these value in the code everyday for the daily job.
+We need define the min and max value of column age as constants in the code. Min and Max are the statistical value after scanning the entire dataset. It's common that we will refit the model using the latest data everyday. The statistic value varies in the data of different days. It's impractical to update these value in the code everyday for the daily job.
 
 **Inter Columns Calculation**  
 From [feature column Api doc](https://tensorflow.google.cn/api_docs/python/tf/feature_column), except cross_column, all the other columns only execute the transform on just one column of data. We can't implement inter columns calculation using Feature Column Api just as follows:
