@@ -1,16 +1,16 @@
 # TensorFlow Transform in ElasticDL Explore
 
-## Why TF-Transform in ElasticDL
+## Motivation
 
-Data preprocess is an important part before model training in the entire ML pipeline.
-Keep consistency between offline and online.
+Data preprocess is an important part before model training in the entire ML pipeline. Consistency between offline and online is the key point of preprocess.
 
-Is feature column enough for this work? Feature Column Api can do a part of Transform work. But it can't cover all the feature engineering requirements. Especially in the following two aspects:
+### Why Feature Column Api is not enough
 
-### Analyzer
+Feature Column Api can do a part of Transform work. But it can't cover all the feature engineering requirements. Especially in the following two aspects:
+
+**Analyzer**  
 Let's take scaling one column of dense data to [0, 1) for example.
 
-Feature Column
 ```python
 import tensorflow as tf
 def _scale_age_to_0_1(input_tensor):
@@ -20,25 +20,34 @@ def _scale_age_to_0_1(input_tensor):
 tf.feature_column.numeric_column('age', normalizer_fn=_scale_age_to_0_1)
 ```
 
-TensorFlow Transform
-```python
-import tensorflow_transform as tft
-outputs['age'] = tft.scale_to_0_1(inputs['age'])
-```
+We need define the min and max value of column age as constants in the code. It's common that we will refit the model using the latest data everyday. The statistic value varies in the data of different days. It's impractical to update these value in the code everyday for the daily job.
 
-For the feature column case, we need define the min and max value of column age as constants in the code. It's common that we refit the model using the latest data. The statistic value will change from the data from different days. It's impractical to update these value in the code everyday for the daily job.  
-For the TF Transform case, we only use just one Api tft.scale_to_0_1. TF Transform will analyze the whole dataset at first, calculate the min and max. After getting the analysis result, it then transform the data.
-
-### Inter Columns Calculation
+**Inter Columns Calculation**  
 From [feature column Api doc](https://tensorflow.google.cn/api_docs/python/tf/feature_column), except cross_column, all the other columns only execute the transform on just one column of data. We can't implement inter columns calculation using Feature Column Api just as follows:
 
 ```python
 column_new = column_a * column_b
 ```
 
+### Why TF-Transform
+
+The key preprocess logic is defined in a user defined function: preprocessing_fn(inputs). Please check the [tutorial](https://www.tensorflow.org/tfx/transform/get_started).
+
+**Analyzer**  
+With TF-Transform, we only use just one Api tft.scale_to_0_1. TF Transform will analyze the whole dataset at first, calculate the min and max. After getting the analysis result, it then transform the data.
+
+```python
+import tensorflow_transform as tft
+outputs['age'] = tft.scale_to_0_1(inputs['age'])
+```
+
+**Inter Columns Calculation**  
+Inside preprocess_fn(input), user can write any transformm logic inside this function. Operation between two ore more columns are naturally supported if it can be traced to TF Graph.
+
 ## Challenges
 
 ### Apache Beam and Runtime Engine
+
 [Walkthrough Issues](Test-Walkthrough-Apache-Beam-and-Flink.md)
 
 ## Integration with SQLFlow
@@ -57,4 +66,5 @@ INTO sqlflow_models.my_dnn_model;
 ```
 
 ## Open Questions
+
 1. From [official tutorial example](https://github.com/tensorflow/transform/blob/master/examples/census_example.py), TF-Transform is integrated with Estimator. While exporting the model as SavedModel, we need construct the serving_input_fn from the tf_transform_output to define the inference signature. For TF2.0, we are using keras the define the model and inference signature is generated automatically in this case. Model with feature columns works fine. Not sure whether it works well with TF-Transform + Feature Columns?
