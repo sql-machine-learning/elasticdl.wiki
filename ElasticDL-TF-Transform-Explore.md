@@ -2,7 +2,7 @@
 
 ## Motivation
 
-Data preprocess is an important part before model training in the entire ML pipeline. Consistency between offline and online is the key point of preprocess.
+Data preprocess is an important part before model training in the entire ML pipeline. Consistency between offline and online is the key point of preprocess. Both [TensorFlow Transform](https://www.tensorflow.org/tfx/transform/get_started) and [Feature Column](https://tensorflow.google.cn/tutorials/structured_data/feature_columns) can ensure the consistency.
 
 ### Why Feature Column Api is not enough
 
@@ -23,7 +23,7 @@ tf.feature_column.numeric_column('age', normalizer_fn=_scale_age_to_0_1)
 We need define the min and max value of column age as constants in the code. Min and Max are the statistical value after scanning the entire dataset. It's common that we will refit the model using the latest data everyday. The statistic value varies in the data of different days. It's impractical to update these value in the code everyday for the daily job.
 
 **Inter Columns Calculation**  
-From [feature column Api doc](https://tensorflow.google.cn/api_docs/python/tf/feature_column), except cross_column, all the other columns only execute the transform on just one column of data. We can't implement inter columns calculation using Feature Column Api just as follows:
+From [feature column Api doc](https://tensorflow.google.cn/api_docs/python/tf/feature_column), except cross_column, all the other columns execute the transform on only one column of data. We can't implement inter columns calculation using Feature Column Api just as follows:
 
 ```python
 column_new = column_a * column_b
@@ -31,7 +31,7 @@ column_new = column_a * column_b
 
 ### Why TensorFlow Transform
 
-The key preprocess logic is defined in a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The analyze node will be convert to a placeholder tensor at the first step. After analyzing the entire dataset and calculating the result of all the analyze node, then TF-Transform will replace the placeholder tensor with the analyze result as a constant tensor. And then we can use this pure TF Graph to transform the data records one by one. Finally we can export the TF Graph as SavedModel to integrate with the Inference Graph.  
+The key preprocess logic is defined in a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The analyze node will be convert to a placeholder tensor at the first step. After analyzing the entire dataset and calculating the result of all the analyze node, then TF-Transform will replace the placeholder tensor with the analyze result as a constant tensor. And then we can use this TF Graph to transform the data records one by one. Finally we can export the transform Graph as SavedModel to integrate with the Inference Graph.  
 Please check the [official tutorial](https://www.tensorflow.org/tfx/transform/get_started).
 
 **Analyzer**  
@@ -43,7 +43,7 @@ outputs['age'] = tft.scale_to_0_1(inputs['age'])
 ```
 
 **Inter Columns Calculation**  
-Inside preprocess_fn(input), user can write any transform logic inside this function. Operation between two ore more columns are naturally supported if it can be traced to TF Graph.
+Inside preprocess_fn(input), user can write any transform logic inside this function. Operations between two or more columns are naturally supported if it can be traced to TF Graph.
 
 ## Challenges
 
@@ -58,7 +58,7 @@ The entire TF-Transform process is a data processing pineline. TF-Transform is i
 
 ## Integration with SQLFlow
 
-Please check the typical SQL expression for model training as follows. **SELECT * From iris.train** means retriving data from the data source. It's mapped to SQL query in database or Odps SQL in Odps table. **COLUMN sepal_length, sepal_width** is mapped to a feature_column list.  
+Please check the typical SQL expression for model training as follows. **SELECT * From iris.train** means retriving data from the data source. It's mapped to SQL query in database or Odps SQL in Odps table. **COLUMN sepal_length, sepal_width** is mapped to a feature_column array.  
 We need extend the SQLFlow synatx to fully express the TF-Transform logic. The key of the transform process is function defining a beam pipeline and an customized preprocess_fn. Both are user defined and very flexible. We recommend to write them in a separate python file and refer it in the SQL expression.
 
 ```SQL
