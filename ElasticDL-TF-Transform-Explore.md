@@ -31,7 +31,8 @@ column_new = column_a * column_b
 
 ### Why TF-Transform
 
-The key preprocess logic is defined in a user defined function: preprocessing_fn(inputs). Please check the [tutorial](https://www.tensorflow.org/tfx/transform/get_started).
+The key preprocess logic is defined in a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The analyze node will be convert to a placeholder tensor at the first step. After analyzing the entire dataset and calculating the result of all the analyze node, then TF-Transform will replace the placeholder tensor with the analyze result as a constant tensor. And then we can use this pure TF-Graph to transform the data records one by one.  
+Please check the [official tutorial](https://www.tensorflow.org/tfx/transform/get_started).
 
 **Analyzer**  
 With TF-Transform, we only use just one Api tft.scale_to_0_1. TF Transform will analyze the whole dataset at first, calculate the min and max. After getting the analysis result, it then transform the data.
