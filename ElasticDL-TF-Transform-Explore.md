@@ -29,9 +29,9 @@ From [feature column Api doc](https://tensorflow.google.cn/api_docs/python/tf/fe
 column_new = column_a * column_b
 ```
 
-### Why TF-Transform
+### Why TensorFlow Transform
 
-The key preprocess logic is defined in a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The analyze node will be convert to a placeholder tensor at the first step. After analyzing the entire dataset and calculating the result of all the analyze node, then TF-Transform will replace the placeholder tensor with the analyze result as a constant tensor. And then we can use this pure TF-Graph to transform the data records one by one.  
+The key preprocess logic is defined in a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The analyze node will be convert to a placeholder tensor at the first step. After analyzing the entire dataset and calculating the result of all the analyze node, then TF-Transform will replace the placeholder tensor with the analyze result as a constant tensor. And then we can use this pure TF Graph to transform the data records one by one. Finally we can export the TF Graph as SavedModel to integrate with the Inference Graph.  
 Please check the [official tutorial](https://www.tensorflow.org/tfx/transform/get_started).
 
 **Analyzer**  
@@ -43,18 +43,23 @@ outputs['age'] = tft.scale_to_0_1(inputs['age'])
 ```
 
 **Inter Columns Calculation**  
-Inside preprocess_fn(input), user can write any transformm logic inside this function. Operation between two ore more columns are naturally supported if it can be traced to TF Graph.
+Inside preprocess_fn(input), user can write any transform logic inside this function. Operation between two ore more columns are naturally supported if it can be traced to TF Graph.
 
 ## Challenges
 
 ### Apache Beam and Runtime Engine
 
+The entire TF-Transform process is a data processing pineline. TF-Transform is integrated closely with Apache Beam and use it to describe the pipeline as a DAG. Apache Beam pipeline is runtime engine neutral and can be translated to the execution plan of different data process engines (such as DataFlow, Flink, Spark and so on).
+
+1. We need a data process engine maturally supporting Apache Beam.
+2. We can run python scripts to process the data in parallel on this engine.
+
 [Walkthrough Issues](Test-Walkthrough-Apache-Beam-and-Flink.md)
 
 ## Integration with SQLFlow
 
-Please check the typical SQL expression for model training as follows. **SELECT * From iris.train** means retriving data from the data source. It's mapped to SQL query in database or Odps SQL in Odps table. **COLUMN sepal_length, sepal_width** is mapped to feature_column array.  
-We need extend the synatx to fully express the TF-Transform logic. The key of the transform process is an user defined preprocess_fn. We can use transform Api and TF ops to define the process logic, and it's a TF graph and can be serialized to SavedModel. The preprocess_fn is flexible, we recommend to define it in a separate python fine and refer it in the SQL expression.
+Please check the typical SQL expression for model training as follows. **SELECT * From iris.train** means retriving data from the data source. It's mapped to SQL query in database or Odps SQL in Odps table. **COLUMN sepal_length, sepal_width** is mapped to a feature_column list.  
+We need extend the SQLFlow synatx to fully express the TF-Transform logic. The key of the transform process is function defining a beam pipeline and an customized preprocess_fn. Both are user defined and very flexible. We recommend to write them in a separate python file and refer it in the SQL expression.
 
 ```SQL
 SELECT *
@@ -69,3 +74,4 @@ INTO sqlflow_models.my_dnn_model;
 ## Open Questions
 
 1. From [official tutorial example](https://github.com/tensorflow/transform/blob/master/examples/census_example.py), TF-Transform is integrated with Estimator. While exporting the model as SavedModel, we need construct the serving_input_fn from the tf_transform_output to define the inference signature. For TF2.0, we are using keras the define the model and inference signature is generated automatically in this case. Model with feature columns works fine. Not sure whether it works well with TF-Transform + Feature Columns?
+2. The output columns from TF Transform are defined in the python code. How do we map them to the COLUMN expression in SQLFlow?
