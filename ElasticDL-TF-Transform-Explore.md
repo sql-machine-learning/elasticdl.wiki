@@ -49,7 +49,7 @@ Inside preprocess_fn(input), user can write any transform logic inside this func
 
 ### Apache Beam and Runtime Engine
 
-The entire TF-Transform process is a data processing pineline. TF-Transform is integrated closely with Apache Beam and use it to describe the pipeline as a DAG. Apache Beam pipeline is runtime engine neutral and can be translated to the execution plan of different data process engines (such as DataFlow, Flink, Spark and so on).
+The entire TF Transform process is a data processing pineline. TF Transform is integrated closely with Apache Beam and use it to describe the pipeline as a DAG. Apache Beam pipeline is runtime engine neutral and can be translated to the execution plan of different data process engines (such as DataFlow, Flink, Spark and so on).
 
 1. We need a data process engine maturally supporting Apache Beam.
 2. We can run python scripts to process the data in parallel on this engine.
@@ -59,7 +59,6 @@ The entire TF-Transform process is a data processing pineline. TF-Transform is i
 ## Integration with SQLFlow
 
 Please check the typical SQL expression for model training as follows. **SELECT * From iris.train** means retriving data from the data source. It's mapped to SQL query in database or Odps SQL in Odps table. **COLUMN sepal_length, sepal_width** is mapped to a feature_column array.  
-We need extend the SQLFlow synatx to fully express the TF-Transform logic. The key of the transform process is function defining a beam pipeline and an customized preprocess_fn. Both are user defined and very flexible. We recommend to write them in a separate python file and refer it in the SQL expression.
 
 ```SQL
 SELECT *
@@ -71,10 +70,23 @@ LABEL class
 INTO sqlflow_models.my_dnn_model;
 ```
 
+We need extend the SQLFlow synatx to fully express the TF Transform logic. The key of the transform process is function defining a beam pipeline and an customized preprocess_fn. Both are user defined and very flexible. We recommend to write them in a separate python file and refer it using the **TRANSFORM** keyword in the SQL expression.
+
+```SQL
+SELECT *
+FROM iris.train
+TO TRAIN DNNClassifier
+WITH model.n_classes = 3, model.hidden_units = [10, 20]
+TRANSFORM irisTransformer
+COLUMN sepal_length, sepal_width, petal_length, petal_width
+LABEL class
+INTO sqlflow_models.my_dnn_model;
+```
+
 ## Export Transform and Model Definition Together to SavedModel in TF2.0
 
-From [official tutorial example](https://github.com/tensorflow/transform/blob/master/examples/census_example.py), TF-Transform is integrated with Estimator. While exporting the model as SavedModel, we need construct the serving_input_fn from the tf_transform_output to define the inference signature. For TF2.0, we are using keras the define the model and inference signature is generated automatically in this case. Model with feature columns works fine. Not sure whether it works well with TF-Transform + Feature Columns?
- 
+From [official tutorial example](https://github.com/tensorflow/transform/blob/master/examples/census_example.py), TF-Transform is integrated with Estimator. While exporting the model as SavedModel, we need construct the serving_input_fn from the tf_transform_output to define the inference signature. For TF2.0, we are using keras the define the model and inference signature is generated automatically in this case. Model with feature columns works fine. Not sure whether it works well with TF-Transform + Feature Columns?  
+
 ## Open Questions
 
 1. The output columns from TF Transform are defined in the python code. How do we map them to the COLUMN expression in SQLFlow?
