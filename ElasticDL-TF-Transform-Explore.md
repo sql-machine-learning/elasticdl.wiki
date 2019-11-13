@@ -1,14 +1,13 @@
 # TensorFlow Transform in ElasticDL Explore
 
-Data preprocess is an important part before model training in the end-to-end ML pipeline. Consistency between offline and online is the key point of preprocess. User can write the preprocess code once, run the same logic in batch mode in offline environment and real time mode in online environment. It can avoid the training/serving skew.  
+Data preprocess is an important part before model training in the end-to-end ML pipeline. Consistency between offline and online is the key point. User can write the preprocess code once, run the same logic in batch mode in offline environment and real time mode in online environment. It can avoid the training/serving skew.  
 Both [TensorFlow Transform](https://www.tensorflow.org/tfx/transform/get_started) and [Feature Column](https://tensorflow.google.cn/tutorials/structured_data/feature_columns) can ensure the consistency.
 
 ## Comparison between TF Transform and Feature Column
 
-The key preprocess logic is defined in a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The analyze node will be convert to a placeholder tensor at the first step. After analyzing the entire dataset and calculating the result of all the analyze node, then TF-Transform will replace the placeholder tensor with the analyze result as a constant tensor. And then we can use this TF Graph to transform the data records one by one. Finally we can export the transform Graph as SavedModel to integrate with the Inference Graph.  
-Please check the [official tutorial](https://www.tensorflow.org/tfx/transform/get_started).
+TF Transform is a standalone stage before model training stage. The key preprocess logic is a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The graph may contain some analyze node such as min(x), mean(y). These nodes will be convert to placeholder tensors at the first step. After analyzing the entire dataset and calculating the result of all the analyze node, then TF Transform will replace the placeholder tensor with the analyze result as a constant tensor. In the next step, We can use this TF Graph to transform the data records one by one. Finally we can get the transformed data set and transform graph in SavedModel format. Please check the [official tutorial](https://www.tensorflow.org/tfx/transform/get_started).  
 
-Feature Column Api can do a part of Transform work. But it can't cover all the feature engineering requirements.
+Feature columns are the bridge between input data and DNN model. They contain transform logic such as embedding, one-hot, cross and so on. Feature column list is wrapped with tf.keras.layers.DenseFeatures in the DNN model. We can export both the feature column and NN structure in the SavedModel.  
 
 **Analyzer**  
 Let's take scaling one column of dense data to [0, 1) for example.
@@ -24,7 +23,7 @@ tf.feature_column.numeric_column('age', normalizer_fn=_scale_age_to_0_1)
 
 We need define the min and max value of column age as constants in the code. Min and Max are the statistical value after scanning the entire dataset. It's common that we will refit the model using the latest data everyday. The statistic value varies in the data of different days. It's impractical to update these value in the code everyday for the daily job.
 
-With TF-Transform, we only use just one Api tft.scale_to_0_1. TF Transform will analyze the whole dataset at first, calculate the min and max. After getting the analysis result, it then transform the data.
+With TF Transform, we only use just one Api tft.scale_to_0_1. TF Transform will analyze the whole dataset at first, calculate min and max value. After getting the analysis result, it then transform the data.
 
 ```python
 import tensorflow_transform as tft
