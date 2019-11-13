@@ -71,7 +71,10 @@ LABEL class
 INTO sqlflow_models.my_dnn_model;
 ```
 
+## Export Transform and Model Definition Together to SavedModel in TF2.0
+
+From [official tutorial example](https://github.com/tensorflow/transform/blob/master/examples/census_example.py), TF-Transform is integrated with Estimator. While exporting the model as SavedModel, we need construct the serving_input_fn from the tf_transform_output to define the inference signature. For TF2.0, we are using keras the define the model and inference signature is generated automatically in this case. Model with feature columns works fine. Not sure whether it works well with TF-Transform + Feature Columns?
+ 
 ## Open Questions
 
-1. From [official tutorial example](https://github.com/tensorflow/transform/blob/master/examples/census_example.py), TF-Transform is integrated with Estimator. While exporting the model as SavedModel, we need construct the serving_input_fn from the tf_transform_output to define the inference signature. For TF2.0, we are using keras the define the model and inference signature is generated automatically in this case. Model with feature columns works fine. Not sure whether it works well with TF-Transform + Feature Columns?
-2. The output columns from TF Transform are defined in the python code. How do we map them to the COLUMN expression in SQLFlow?
+1. The output columns from TF Transform are defined in the python code. How do we map them to the COLUMN expression in SQLFlow?
