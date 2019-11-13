@@ -2,9 +2,9 @@
 
 ## Motivation
 
-Data preprocess is an important part before model training in the entire ML pipeline. Consistency between offline and online is the key point of preprocess. Both [TensorFlow Transform](https://www.tensorflow.org/tfx/transform/get_started) and [Feature Column](https://tensorflow.google.cn/tutorials/structured_data/feature_columns) can ensure the consistency.
+Data preprocess is an important part before model training in the end-to-end ML pipeline. Consistency between offline and online is the key point of preprocess. User can write the preprocess code once, run the same logic in batch mode in offline environment and real time mode in online environment. It can avoid the training/serving skew. Both [TensorFlow Transform](https://www.tensorflow.org/tfx/transform/get_started) and [Feature Column](https://tensorflow.google.cn/tutorials/structured_data/feature_columns) can ensure the consistency.
 
-### Why Feature Column Api is not enough
+### Comparison between Feature Column and TF Transform
 
 Feature Column Api can do a part of Transform work. But it can't cover all the feature engineering requirements. Especially in the following two aspects:
 
@@ -70,18 +70,20 @@ LABEL class
 INTO sqlflow_models.my_dnn_model;
 ```
 
-We need extend the SQLFlow synatx to fully express the TF Transform logic. The key of the transform process is function defining a beam pipeline and an customized preprocess_fn. Both are user defined and very flexible. We recommend to write them in a separate python file and refer it using the **TRANSFORM** keyword in the SQL expression. Just as the expression below, *iris_transform* is the python file name and *transform* is the function name defining the Beam Pipeline.
+We need extend the SQLFlow synatx to fully express the TF Transform logic. The key of the transform process is a user defined function *preprocess_fn*. It's very flexible. We recommend to write it in a separate python file and refer it using the **TRANSFORM** keyword in the SQL expression. Just as the expression below, *iris_transformer* is the name of the python file and *preprocess* is the user defined function.
 
 ```SQL
 SELECT *
 FROM iris.train
 TO TRAIN DNNClassifier
 WITH model.n_classes = 3, model.hidden_units = [10, 20]
-TRANSFORM iris_transformer.transform
+TRANSFORM iris_transformer.preprocess
 COLUMN sepal_length, sepal_width, petal_length, petal_width
 LABEL class
 INTO sqlflow_models.my_dnn_model;
 ```
+
+*Q: Where is this python file defining preprocess function stored?*
 
 ## Export Transform and Model Definition Together to SavedModel in TF2.0
 
