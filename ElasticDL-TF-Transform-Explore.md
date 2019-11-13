@@ -45,7 +45,7 @@ outputs['age'] = tft.scale_to_0_1(inputs['age'])
 **Inter Columns Calculation**  
 Inside preprocess_fn(input), user can write any transform logic inside this function. Operations between two or more columns are naturally supported if it can be traced to TF Graph.
 
-## Challenges
+## Transform Execution
 
 ### Apache Beam and Runtime Engine
 
