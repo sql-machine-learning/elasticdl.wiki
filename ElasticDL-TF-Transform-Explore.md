@@ -58,7 +58,7 @@ The entire TF Transform process is a data processing pineline. TF Transform is i
 
 ## Integration with SQLFlow
 
-Please check the typical SQL expression for model training as follows. **SELECT * From iris.train** means retriving data from the data source. It's mapped to SQL query in database or Odps SQL in Odps table. **COLUMN sepal_length, sepal_width** is mapped to a feature_column array.  
+Let's check the typical SQL expression for model training as follows. **SELECT * From iris.train** means retriving data from the data source. It's mapped to SQL query in database or Odps SQL in Odps table. **COLUMN sepal_length, sepal_width** is mapped to a feature_column array.  
 
 ```SQL
 SELECT *
@@ -70,14 +70,14 @@ LABEL class
 INTO sqlflow_models.my_dnn_model;
 ```
 
-We need extend the SQLFlow synatx to fully express the TF Transform logic. The key of the transform process is function defining a beam pipeline and an customized preprocess_fn. Both are user defined and very flexible. We recommend to write them in a separate python file and refer it using the **TRANSFORM** keyword in the SQL expression.
+We need extend the SQLFlow synatx to fully express the TF Transform logic. The key of the transform process is function defining a beam pipeline and an customized preprocess_fn. Both are user defined and very flexible. We recommend to write them in a separate python file and refer it using the **TRANSFORM** keyword in the SQL expression. Just as the expression below, *iris_transform* is the python file name and *transform* is the function name defining the Beam Pipeline.
 
 ```SQL
 SELECT *
 FROM iris.train
 TO TRAIN DNNClassifier
 WITH model.n_classes = 3, model.hidden_units = [10, 20]
-TRANSFORM irisTransformer
+TRANSFORM iris_transformer.transform
 COLUMN sepal_length, sepal_width, petal_length, petal_width
 LABEL class
 INTO sqlflow_models.my_dnn_model;
