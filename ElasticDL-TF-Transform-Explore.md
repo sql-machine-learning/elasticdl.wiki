@@ -39,9 +39,9 @@ column_new = column_a * column_b
 
 Inside preprocess_fn(input), user can write any transform logic inside this function. Operations between two or more columns are naturally supported if it can be traced to TF Graph.
 
-**Execution Frequency**
-TF Transform is the preprocess stage before the training stage. The data will be preprocessed once. And it will be reused by multiple training epoches and multipe training run with different hyperparameters.
-Feature Column is defined align with the DNN model. Its logic is executed together with model training. For each epoch, each hyperparameter combination and each minibatch, it will be executed.
+**Execution Frequency**  
+TF Transform is the preprocess stage before the training stage. The data will be preprocessed once. And it will be reused by multiple training epoches and multipe training run with different hyperparameters.  
+Feature Column is defined align with the DNN model. Its logic is executed together with model training. For each epoch, each hyperparameter combination and each minibatch, it will be executed.  
 
 ## Transform Execution
 
