@@ -7,7 +7,7 @@ Data preprocess is an important part before model training in the end-to-end ML 
 The key preprocess logic is defined in a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The analyze node will be convert to a placeholder tensor at the first step. After analyzing the entire dataset and calculating the result of all the analyze node, then TF-Transform will replace the placeholder tensor with the analyze result as a constant tensor. And then we can use this TF Graph to transform the data records one by one. Finally we can export the transform Graph as SavedModel to integrate with the Inference Graph.  
 Please check the [official tutorial](https://www.tensorflow.org/tfx/transform/get_started).
 
-Feature Column Api can do a part of Transform work. But it can't cover all the feature engineering requirements. Especially in the following two aspects:
+Feature Column Api can do a part of Transform work. But it can't cover all the feature engineering requirements.
 
 **Analyzer**  
 Let's take scaling one column of dense data to [0, 1) for example.
@@ -66,7 +66,7 @@ LABEL class
 INTO sqlflow_models.my_dnn_model;
 ```
 
-We need extend the SQLFlow synatx to fully express the TF Transform logic. The key of the transform process is a user defined function *preprocess_fn*. It's very flexible. We recommend to write it in a separate python file and refer it using the **TRANSFORM** keyword in the SQL expression. Just as the expression below, *iris_transformer* is the name of the python file and *preprocess* is the user defined function.
+TF Transform process is a standalone stage between retrieving data and training model with feature columns. We need extend the SQLFlow synatx to fully express the TF Transform logic. The key of the transform process is a user defined function *preprocess_fn*. It's very flexible. We can define it in a python file and refer it using the **TRANSFORM** keyword in the SQL expression. Just as the expression below, *iris_transformer* is the name of the python file and *preprocess* is the user defined function.
 
 ```SQL
 SELECT *
@@ -81,10 +81,13 @@ INTO sqlflow_models.my_dnn_model;
 
 *Q: Where is this python file defining preprocess function stored? A git repo?*
 
-## Export Transform and Model Definition Together to SavedModel in TF2.0
+## Export Transform Graph and Model Definition Together to SavedModel in TF2.0
 
-From [official tutorial example](https://github.com/tensorflow/transform/blob/master/examples/census_example.py), TF-Transform is integrated with Estimator. While exporting the model as SavedModel, we need construct the serving_input_fn from the tf_transform_output to define the inference signature. For TF2.0, we are using keras the define the model and inference signature is generated automatically in this case. Model with feature columns works fine. Not sure whether it works well with TF-Transform + Feature Columns?  
+From [official tutorial example](https://github.com/tensorflow/transform/blob/master/examples/census_example.py), TF Transform is integrated with Estimator. After training, we are calling [estimator.export_saved_model(exported_model_dir, serving_input_fn)](https://github.com/tensorflow/estimator/blob/b22a912de2693322622d6f50e3a19e98fecac441/tensorflow_estimator/python/estimator/estimator.py#L661) to export the trained model to SavedModel. Estimator will invoke **serving_input_fn** to reconstruct the transform graph and combine it with the model graph to build the entire inference graph. Please check [the code snippet](https://github.com/tensorflow/estimator/blob/master/tensorflow_estimator/python/estimator/estimator.py#L928).  
+For TF2.0, we defines the model using keras and exports the model by [tf.saved.saved_model](https://www.tensorflow.org/api_docs/python/tf/saved_model/save). The inference graph only contains the feature column and DNN definition. tf.saved.saved_model Api doesn't have serving_input_fn parameter to combine the transform logic in the entire inference graph.  
+Please check the filed [issue](https://github.com/tensorflow/transform/issues/150) in TF Transform.
 
 ## Open Questions
 
 1. The output columns from TF Transform are defined in the python code. How do we map them to the COLUMN expression in SQLFlow?
+
