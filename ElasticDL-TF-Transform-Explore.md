@@ -1,6 +1,7 @@
 # TensorFlow Transform in ElasticDL Explore
 
-Data preprocess is an important part before model training in the end-to-end ML pipeline. Consistency between offline and online is the key point of preprocess. User can write the preprocess code once, run the same logic in batch mode in offline environment and real time mode in online environment. It can avoid the training/serving skew. Both [TensorFlow Transform](https://www.tensorflow.org/tfx/transform/get_started) and [Feature Column](https://tensorflow.google.cn/tutorials/structured_data/feature_columns) can ensure the consistency.
+Data preprocess is an important part before model training in the end-to-end ML pipeline. Consistency between offline and online is the key point of preprocess. User can write the preprocess code once, run the same logic in batch mode in offline environment and real time mode in online environment. It can avoid the training/serving skew.  
+Both [TensorFlow Transform](https://www.tensorflow.org/tfx/transform/get_started) and [Feature Column](https://tensorflow.google.cn/tutorials/structured_data/feature_columns) can ensure the consistency.
 
 ## Comparison between TF Transform and Feature Column
 
@@ -40,8 +41,8 @@ column_new = column_a * column_b
 Inside preprocess_fn(input), user can write any transform logic inside this function. Operations between two or more columns are naturally supported if it can be traced to TF Graph.
 
 **Execution Frequency**  
-TF Transform is the preprocess stage before the training stage. The data will be preprocessed once. And it will be reused by multiple training epoches and multipe training run with different hyperparameters.  
-Feature Column is defined align with the DNN model. Its logic is executed together with model training. For each epoch, each hyperparameter combination and each minibatch, it will be executed.  
+TF Transform is the preprocess stage before the training stage. The data will be preprocessed once and stored in a temporary storage (such as Odps table). And it will be reused by multiple training epoches and multipe training runs with different hyperparameters.  
+Feature Column is defined together with the DNN model. Its logic is executed inside the model training process. On each epoch, each hyperparameter combination and each minibatch, it will be executed.  
 
 ## Transform Execution
 
@@ -90,4 +91,3 @@ Please check the filed [issue](https://github.com/tensorflow/transform/issues/15
 ## Open Questions
 
 1. The output columns from TF Transform are defined in the python code. How do we map them to the COLUMN expression in SQLFlow?
-
