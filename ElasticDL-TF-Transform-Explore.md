@@ -1,10 +1,11 @@
 # TensorFlow Transform in ElasticDL Explore
 
-## Motivation
-
 Data preprocess is an important part before model training in the end-to-end ML pipeline. Consistency between offline and online is the key point of preprocess. User can write the preprocess code once, run the same logic in batch mode in offline environment and real time mode in online environment. It can avoid the training/serving skew. Both [TensorFlow Transform](https://www.tensorflow.org/tfx/transform/get_started) and [Feature Column](https://tensorflow.google.cn/tutorials/structured_data/feature_columns) can ensure the consistency.
 
-### Comparison between Feature Column and TF Transform
+## Comparison between TF Transform and Feature Column
+
+The key preprocess logic is defined in a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The analyze node will be convert to a placeholder tensor at the first step. After analyzing the entire dataset and calculating the result of all the analyze node, then TF-Transform will replace the placeholder tensor with the analyze result as a constant tensor. And then we can use this TF Graph to transform the data records one by one. Finally we can export the transform Graph as SavedModel to integrate with the Inference Graph.  
+Please check the [official tutorial](https://www.tensorflow.org/tfx/transform/get_started).
 
 Feature Column Api can do a part of Transform work. But it can't cover all the feature engineering requirements. Especially in the following two aspects:
 
@@ -22,19 +23,6 @@ tf.feature_column.numeric_column('age', normalizer_fn=_scale_age_to_0_1)
 
 We need define the min and max value of column age as constants in the code. Min and Max are the statistical value after scanning the entire dataset. It's common that we will refit the model using the latest data everyday. The statistic value varies in the data of different days. It's impractical to update these value in the code everyday for the daily job.
 
-**Inter Columns Calculation**  
-From [feature column Api doc](https://tensorflow.google.cn/api_docs/python/tf/feature_column), except cross_column, all the other columns execute the transform on only one column of data. We can't implement inter columns calculation using Feature Column Api just as follows:
-
-```python
-column_new = column_a * column_b
-```
-
-### Why TensorFlow Transform
-
-The key preprocess logic is defined in a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The analyze node will be convert to a placeholder tensor at the first step. After analyzing the entire dataset and calculating the result of all the analyze node, then TF-Transform will replace the placeholder tensor with the analyze result as a constant tensor. And then we can use this TF Graph to transform the data records one by one. Finally we can export the transform Graph as SavedModel to integrate with the Inference Graph.  
-Please check the [official tutorial](https://www.tensorflow.org/tfx/transform/get_started).
-
-**Analyzer**  
 With TF-Transform, we only use just one Api tft.scale_to_0_1. TF Transform will analyze the whole dataset at first, calculate the min and max. After getting the analysis result, it then transform the data.
 
 ```python
@@ -43,18 +31,26 @@ outputs['age'] = tft.scale_to_0_1(inputs['age'])
 ```
 
 **Inter Columns Calculation**  
+From [feature column Api doc](https://tensorflow.google.cn/api_docs/python/tf/feature_column), except cross_column, all the other columns execute the transform on only one column of data. We can't implement inter columns calculation using Feature Column Api just as follows:
+
+```python
+column_new = column_a * column_b
+```
+
 Inside preprocess_fn(input), user can write any transform logic inside this function. Operations between two or more columns are naturally supported if it can be traced to TF Graph.
 
-## Transform Execution
+**Execution Frequency**
+TF Transform is the preprocess stage before the training stage. The data will be preprocessed once. And it will be reused by multiple training epoches and multipe training run with different hyperparameters.
+Feature Column is defined align with the DNN model. Its logic is executed together with model training. For each epoch, each hyperparameter combination and each minibatch, it will be executed.
 
-### Apache Beam and Runtime Engine
+## Transform Execution
 
 The entire TF Transform process is a data processing pineline. TF Transform is integrated closely with Apache Beam and use it to describe the pipeline as a DAG. Apache Beam pipeline is runtime engine neutral and can be translated to the execution plan of different data process engines (such as DataFlow, Flink, Spark and so on).
 
 1. We need a data process engine maturally supporting Apache Beam.
 2. We can run python scripts to process the data in parallel on this engine.
 
-[Walkthrough Issues](Test-Walkthrough-Apache-Beam-and-Flink.md)
+[Apache Beam and Flink Walkthrough Issues](Test-Walkthrough-Apache-Beam-and-Flink.md)
 
 ## Integration with SQLFlow
 
@@ -83,7 +79,7 @@ LABEL class
 INTO sqlflow_models.my_dnn_model;
 ```
 
-*Q: Where is this python file defining preprocess function stored?*
+*Q: Where is this python file defining preprocess function stored? A git repo?*
 
 ## Export Transform and Model Definition Together to SavedModel in TF2.0
 
