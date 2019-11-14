@@ -49,7 +49,7 @@ Feature Column is defined together with the DNN model. Its logic is executed ins
 
 ## Transform Execution
 
-The entire TF Transform process is a data processing pineline. TF Transform is integrated closely with Apache Beam and use it to describe the pipeline as a DAG. Apache Beam pipeline is runtime engine neutral and can be translated to the execution plan of different data process engines (such as DataFlow, Flink, Spark and so on).
+The entire TF Transform process is a data processing pipeline. TF Transform is integrated closely with Apache Beam and use it to describe the pipeline as a DAG. Apache Beam pipeline is runtime engine neutral and can be translated to the execution plan of different data process engines (such as DataFlow, Flink, Spark and so on).
 
 1. We need a data process engine maturely supporting Apache Beam.
 2. We can run python scripts to process the data in parallel on this engine.
