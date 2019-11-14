@@ -5,23 +5,27 @@ Both [TensorFlow Transform](https://www.tensorflow.org/tfx/transform/get_started
 
 ## Comparison between TF Transform and Feature Column
 
-TF Transform is a standalone stage before model training stage. The key preprocess logic is a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The graph may contain some analyze node such as min(x), mean(y). These nodes will be convert to placeholder tensors at the first step. After analyzing the entire dataset and calculating the result of all the analyze nodes, TF Transform will replace the placeholder tensor with the analyze result as a constant tensor. In the next step, We can use this TF Graph to transform the data records one by one. Finally we can get the transformed data set and transform graph in the SavedModel format. Please check the [official tutorial](https://www.tensorflow.org/tfx/transform/get_started).  
+TF Transform is a standalone stage before model training stage. The key preprocess logic is a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The graph may contain some analyze node such as min(x), mean(y). These nodes will be convert to placeholder tensors at the first step. After analyzing the entire dataset and calculating the result of all the analyze nodes, TF Transform will replace the placeholder tensor with the analyze result as a constant tensor. In the next step, We can use this TF Graph to transform the data records one by one. Finally we can get the transformed data set and export the transform graph as the SavedModel format. Please check the [official tutorial](https://www.tensorflow.org/tfx/transform/get_started).  
 
 Feature columns are the bridges between input data and DNN model. They contain transform logic such as embedding, one-hot, cross and so on. Feature column list is wrapped with tf.keras.layers.DenseFeatures in the DNN model as the first layer. We can export both the feature column and NN structure in the SavedModel for inference.  
 
+There are some differences between these two and we will compare them in the following three aspects.
+
 **Analyzer**  
-Let's take scaling one column of dense data to [0, 1) for example.
+Let's take the operation of scaling one column of dense data to [0, 1) for example.
+
+With Feature column, we need define the min and max value of column age as constants in the code. Min and Max are the statistical value after scanning the full dataset.
 
 ```python
 import tensorflow as tf
-def _scale_age_to_0_1(input_tensor):
+def _scale_age_to_0_1_fn(input_tensor):
     min_age = 1
     max_age = 100
     return (input_tensor - min_age) / (max_age - min_age)
-tf.feature_column.numeric_column('age', normalizer_fn=_scale_age_to_0_1)
+tf.feature_column.numeric_column('age', normalizer_fn=_scale_age_to_0_1_fn)
 ```
 
-We need define the min and max value of column age as constants in the code. Min and Max are the statistical value after scanning the entire dataset. It's common that we will refit the model using the latest data everyday. The statistic value varies in the data of different days. It's impractical to update these value in the code everyday for the daily job.
+It's common that we will refit the model using the latest data everyday. The statistic value varies in the data of different days. It's impractical to update these value in the code everyday for the daily job.
 
 With TF Transform, we only use just one Api tft.scale_to_0_1. TF Transform will analyze the whole dataset at first, calculate min and max value. After getting the analysis result, it then transform the data.
 
@@ -37,10 +41,10 @@ From [feature column Api doc](https://tensorflow.google.cn/api_docs/python/tf/fe
 column_new = column_a * column_b
 ```
 
-Inside preprocess_fn(input), user can write any transform logic inside this function. Operations between two or more columns are naturally supported if it can be traced to TF Graph.
+Inside preprocess_fn function, user can write any transform logic inside this function. Operations between two or more columns are naturally supported if it can be traced to TF Graph.
 
 **Execution Frequency**  
-TF Transform is the preprocess stage before the training stage. The data will be preprocessed once and stored in a temporary storage (such as Odps table). And it will be reused by multiple training epoches and multipe training runs with different hyperparameters.  
+TF Transform is the preprocess stage before the training stage. The data will be preprocessed once and stored in a temporary storage (such as an new Odps table). And it will be reused by multiple training epoches and multipe training runs with different hyperparameters.  
 Feature Column is defined together with the DNN model. Its logic is executed inside the model training process. On each epoch, each hyperparameter combination and each minibatch, it will be executed.  
 
 ## Transform Execution
