@@ -93,4 +93,5 @@ Please check the filed [issue](https://github.com/tensorflow/transform/issues/15
 
 ## Open Questions
 
-1. The output columns from TF Transform are defined in the python code. How do we map them to the COLUMN expression in SQLFlow?
+1. If inter column calculation is an uncommon scenario in data preprocess, can we analyze the full data set using SQL. And then we can pass the analysis result into the feature column to finish the transform process?
+2. The output columns from TF Transform are defined in the python code. User should analyze the transform code and make sure that the column names in COLUMN expression of SQLFLow is mapped with the output of preprocess_fn in TF Transform.
