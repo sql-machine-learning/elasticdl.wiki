@@ -5,7 +5,7 @@ Both [TensorFlow Transform](https://www.tensorflow.org/tfx/transform/get_started
 
 ## Comparison between TF Transform and Feature Column
 
-TF Transform is a standalone stage before model training stage. The key preprocess logic is a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The graph may contain some analyze node such as min(x), mean(y). These nodes will be converted to placeholder tensors at the first step. After analyzing the entire dataset and calculating the result of all the analyze nodes, TF Transform will replace the placeholder tensor with the analyze result as a constant tensor. In the next step, We can use this TF Graph to transform the data records one by one. Finally, we can get the transformed data set and export the transform graph as the SavedModel format. Please check the [official tutorial](https://www.tensorflow.org/tfx/transform/get_started).  
+TF Transform is a standalone stage before model training stage. The key preprocess logic is a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The graph may contain some analyze node such as min(x), mean(y). These nodes will be converted to placeholder tensors at the first step. After analyzing the entire dataset and calculating the result of all the analyze nodes, TF Transform will replace the placeholder tensor with the analyze result as a constant tensor. In the next step, we can use this TF Graph to transform the data records one by one. Finally, we can get the transformed data set and export the transform graph as the SavedModel format. Please check the [official tutorial](https://www.tensorflow.org/tfx/transform/get_started).  
 
 Feature columns are the bridges between input data and DNN model. They contain transform logic such as embedding, one-hot, cross and so on. Feature column list is wrapped with tf.keras.layers.DenseFeatures in the DNN model as the first layer. We can export both the feature column and NN structure in the SavedModel for inference.  
 
@@ -25,7 +25,7 @@ def _scale_age_to_0_1_fn(input_tensor):
 tf.feature_column.numeric_column('age', normalizer_fn=_scale_age_to_0_1_fn)
 ```
 
-It's common that we will refit the model using the latest data everyday. The statistic value varies in the data of different days. It's impractical to update these value in the code everyday for the daily job.
+It's common that we will refit the model using the latest data every day. The statistic value varies in the data of different days. It's impractical to update these values in the code every day for the daily job.
 
 With TF Transform, we only use just one Api tft.scale_to_0_1. TF Transform will analyze the whole dataset at first, calculate min and max value. After getting the analysis result, it then transforms the data.
 
@@ -58,7 +58,7 @@ The entire TF Transform process is a data processing pipeline. TF Transform is i
 
 ## Integration with SQLFlow
 
-Let's check the typical SQL expression for model training as follows. **SELECT * From iris.train** means retriving data from the data source. It's mapped to SQL query in database or Odps SQL in Odps table. **COLUMN sepal_length, sepal_width** is mapped to a feature_column array.  
+Let's check the typical SQL expression for model training as follows. **SELECT * From iris.train** means retrieving data from the data source. It's mapped to SQL query in database or Odps SQL in Odps table. **COLUMN sepal_length, sepal_width** is mapped to a feature_column array.  
 
 ```SQL
 SELECT *
