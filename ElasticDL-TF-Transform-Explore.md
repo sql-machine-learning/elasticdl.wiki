@@ -1,11 +1,11 @@
 # TensorFlow Transform in ElasticDL Explore
 
-Data preprocess is an important part before model training in the end-to-end ML pipeline. Consistency between offline and online is the key point. User can write the preprocess code once, run the same logic in batch mode in offline environment and real time mode in online environment. It can avoid the training/serving skew.  
+Data preprocessing is an important part before the model training in the end-to-end ML pipeline. Consistency between offline and online is the key point. User can write the preprocess code once, run the same logic in batch mode in offline environment and real time mode in online environment. It can avoid the training/serving skew.  
 Both [TensorFlow Transform](https://www.tensorflow.org/tfx/transform/get_started) and [Feature Column](https://tensorflow.google.cn/tutorials/structured_data/feature_columns) can ensure the consistency.
 
 ## Comparison between TF Transform and Feature Column
 
-TF Transform is a standalone stage before model training stage. The key preprocess logic is a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The graph may contain some analyze node such as min(x), mean(y). These nodes will be convert to placeholder tensors at the first step. After analyzing the entire dataset and calculating the result of all the analyze nodes, TF Transform will replace the placeholder tensor with the analyze result as a constant tensor. In the next step, We can use this TF Graph to transform the data records one by one. Finally we can get the transformed data set and export the transform graph as the SavedModel format. Please check the [official tutorial](https://www.tensorflow.org/tfx/transform/get_started).  
+TF Transform is a standalone stage before model training stage. The key preprocess logic is a user defined function: preprocessing_fn(inputs). The function will be traced into a TF Graph. The graph may contain some analyze node such as min(x), mean(y). These nodes will be converted to placeholder tensors at the first step. After analyzing the entire dataset and calculating the result of all the analyze nodes, TF Transform will replace the placeholder tensor with the analyze result as a constant tensor. In the next step, We can use this TF Graph to transform the data records one by one. Finally, we can get the transformed data set and export the transform graph as the SavedModel format. Please check the [official tutorial](https://www.tensorflow.org/tfx/transform/get_started).  
 
 Feature columns are the bridges between input data and DNN model. They contain transform logic such as embedding, one-hot, cross and so on. Feature column list is wrapped with tf.keras.layers.DenseFeatures in the DNN model as the first layer. We can export both the feature column and NN structure in the SavedModel for inference.  
 
@@ -27,7 +27,7 @@ tf.feature_column.numeric_column('age', normalizer_fn=_scale_age_to_0_1_fn)
 
 It's common that we will refit the model using the latest data everyday. The statistic value varies in the data of different days. It's impractical to update these value in the code everyday for the daily job.
 
-With TF Transform, we only use just one Api tft.scale_to_0_1. TF Transform will analyze the whole dataset at first, calculate min and max value. After getting the analysis result, it then transform the data.
+With TF Transform, we only use just one Api tft.scale_to_0_1. TF Transform will analyze the whole dataset at first, calculate min and max value. After getting the analysis result, it then transforms the data.
 
 ```python
 import tensorflow_transform as tft
@@ -44,14 +44,14 @@ column_new = column_a * column_b
 Inside preprocess_fn function, user can write any transform logic inside this function. Operations between two or more columns are naturally supported if it can be traced to TF Graph.
 
 **Execution Frequency**  
-TF Transform is the preprocess stage before the training stage. The data will be preprocessed once and stored in a temporary storage (such as an new Odps table). And it will be reused by multiple training epoches and multipe training runs with different hyperparameters.  
+TF Transform is the preprocess stage before the training stage. The data will be preprocessed once and stored in a temporary storage (such as a new Odps table). And it will be reused by multiple training epochs and multiple training runs with different hyperparameters.  
 Feature Column is defined together with the DNN model. Its logic is executed inside the model training process. On each epoch, each hyperparameter combination and each minibatch, it will be executed.  
 
 ## Transform Execution
 
 The entire TF Transform process is a data processing pineline. TF Transform is integrated closely with Apache Beam and use it to describe the pipeline as a DAG. Apache Beam pipeline is runtime engine neutral and can be translated to the execution plan of different data process engines (such as DataFlow, Flink, Spark and so on).
 
-1. We need a data process engine maturally supporting Apache Beam.
+1. We need a data process engine maturely supporting Apache Beam.
 2. We can run python scripts to process the data in parallel on this engine.
 
 [Apache Beam and Flink Walkthrough Issues](Test-Walkthrough-Apache-Beam-and-Flink.md)
@@ -70,7 +70,7 @@ LABEL class
 INTO sqlflow_models.my_dnn_model;
 ```
 
-TF Transform process is a standalone stage between retrieving data and training model with feature columns. We need extend the SQLFlow synatx to fully express the TF Transform logic. The key of the transform process is a user defined function *preprocess_fn*. It's very flexible. We can define it in a python file and refer it using the **TRANSFORM** keyword in the SQL expression. Just as the expression below, *iris_transformer* is the name of the python file and *preprocess* is the user defined function.
+TF Transform process is a standalone stage between retrieving data and training model with feature columns. We need extend the SQLFlow syntax to fully express the TF Transform logic. The key of the transform process is a user defined function *preprocess_fn*. It's very flexible. We can define it in a python file and refer it using the **TRANSFORM** keyword in the SQL expression. Just as the expression below, *iris_transformer* is the name of the python file and *preprocess* is the user defined function.
 
 ```SQL
 SELECT *
@@ -83,7 +83,8 @@ LABEL class
 INTO sqlflow_models.my_dnn_model;
 ```
 
-*Q: Where is this python file defining preprocess function stored? A git repo?*
+*Q: Where is this python file defining preprocess function stored? Git repo?*
+*It's not user friendly to write the python file of preprocess*
 
 ## Export Transform Graph and Model Definition Together to SavedModel in TF2.0
 
