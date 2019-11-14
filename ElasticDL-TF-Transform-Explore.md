@@ -83,7 +83,7 @@ LABEL class
 INTO sqlflow_models.my_dnn_model;
 ```
 
-*Q: Where is this python file defining preprocess function stored? Git repo?*
+*Q: Where is this python file defining preprocess function stored? Git repo?*  
 *It's not user friendly to write the python file of preprocess*
 
 ## Export Transform Graph and Model Definition Together to SavedModel in TF2.0
