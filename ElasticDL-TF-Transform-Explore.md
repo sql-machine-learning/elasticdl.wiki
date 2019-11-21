@@ -11,7 +11,8 @@ Feature columns are the bridges between input data and DNN model. They contain t
 
 There are some differences between these two and we will compare them in the following three aspects.
 
-**Analyzer**  
+### Analyzer
+
 Let's take the operation of scaling one column of dense data to [0, 1) for example.
 
 With Feature column, we need define the min and max value of column age as constants in the code. Min and Max are the statistical value after scanning the full dataset.
@@ -34,7 +35,8 @@ import tensorflow_transform as tft
 outputs['age'] = tft.scale_to_0_1(inputs['age'])
 ```
 
-**Inter Columns Calculation**  
+### Inter Columns Calculation
+
 From [feature column Api doc](https://tensorflow.google.cn/api_docs/python/tf/feature_column), except cross_column, all the other columns execute the transform on only one column of data. We can't implement inter columns calculation using Feature Column Api just as follows:
 
 ```python
@@ -43,7 +45,8 @@ column_new = column_a * column_b
 
 Inside preprocess_fn function, user can write any transform logic inside this function. Operations between two or more columns are naturally supported if it can be traced to TF Graph.
 
-**Execution Frequency**  
+### Execution Frequency
+
 TF Transform is the preprocess stage before the training stage. The data will be preprocessed once and stored in a temporary storage (such as a new Odps table). And it will be reused by multiple training epochs and multiple training runs with different hyperparameters.  
 Feature Column is defined together with the DNN model. Its logic is executed inside the model training process. On each epoch, each hyperparameter combination and each minibatch, it will be executed.  
 
