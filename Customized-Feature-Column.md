@@ -34,6 +34,6 @@ def replace_embedding_column_with_indicator_column_in_feature_layer(feature_laye
 1. Define a new class inherits from [FeatureColumn](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/python/feature_column/feature_column_v2.py#L2121). What's more, we want to customized a embedding column, so it need inherts from [DenseColumn](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/python/feature_column/feature_column_v2.py#L2356).
 2. Implement all the abstract methods. Especially we focus on the following two methods:
 `create_state`  
-Create the variable for this FeatureColumn associated with the DenseFeature layer, such as the embedding variables.
+Create the variable for this FeatureColumn associated with the DenseFeature layer, such as the embedding variables.  
 `get_dense_tensor`  
 While executing DenseFeature.call, it will iterate all the feature column elements and call get_dense_tensor to get the transformed dense tensor from the feature columns. Let's take native EmbeddingColumn for example, it will call `embedding_ops.safe_embedding_lookup_sparse` to get the embedding vectors from the sparse input.
