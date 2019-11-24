@@ -8,4 +8,25 @@ In this doc, we are focuing on how to write a customized feature column to inter
 
 ## How to replace feature column
 
+The following sample code about how to replace embedding_column with indicator_column.
+
+```python
+import tensorflow as tf
+from tensorflow import feature_column
+from tensorflow.python.feature_column import feature_column_v2 as fc_lib
+
+def replace_embedding_column_with_indicator_column_in_feature_layer(feature_layer):
+    new_feature_columns = []
+    for column in feature_layer._feature_columns:
+        if isinstance(column, fc_lib.EmbeddingColumn):
+            new_column = tf.feature_column.indicator_column(column.categorical_column)
+            new_feature_columns.append(new_column)
+        else:
+            new_feature_columns.append(column)
+
+    feature_layer._feature_columns = new_feature_columns
+
+    return feature_layer
+```
+
 ## How to write a customzied feature column
