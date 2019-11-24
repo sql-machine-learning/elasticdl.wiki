@@ -35,5 +35,6 @@ def replace_embedding_column_with_indicator_column_in_feature_layer(feature_laye
 2. Implement all the abstract methods. Especially we focus on the following two methods:
 `create_state`
 Create the variable for this FeatureColumn associated with the DenseFeature layer, such as the embedding variables.
-
 `get_dense_tensor`
+While executing DenseFeature.call, it will iterate all the feature column elements and call get_dense_tensor to get the transformed dense tensor from the feature columns. Let's take native EmbeddingColumn for example, it will call `embedding_ops.safe_embedding_lookup_sparse` to get the embedding vectors from the sparse input.
+
