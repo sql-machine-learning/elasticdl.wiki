@@ -8,7 +8,7 @@ In this doc, we are focuing on how to write a customized feature column to inter
 
 ## How to replace feature column
 
-The following sample code about how to replace embedding_column with indicator_column.
+The following sample code is about how to replace embedding_column with indicator_column.
 
 ```python
 import tensorflow as tf
@@ -30,3 +30,10 @@ def replace_embedding_column_with_indicator_column_in_feature_layer(feature_laye
 ```
 
 ## How to write a customzied feature column
+
+1. Define a new class inherits from [FeatureColumn](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/python/feature_column/feature_column_v2.py#L2121). What's more, we want to customized a embedding column, so it need inherts from [DenseColumn](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/python/feature_column/feature_column_v2.py#L2356).
+2. Implement all the abstract methods. Especially we focus on the following two methods:
+`create_state`
+Create the variable for this FeatureColumn associated with the DenseFeature layer, such as the embedding variables.
+
+`get_dense_tensor`
