@@ -109,8 +109,6 @@ class CustomizedEmbeddingColumn(
         self.embedding_and_ids = []
 
     def get_dense_tensor(self, transformation_cache, state_manager):
-        # print('\nCustomzed embedding column: get_dense_tensor')
-
         if isinstance(self.categorical_column, fc_lib.SequenceCategoricalColumn):
             raise ValueError(
                 'In embedding_column: {}. '
