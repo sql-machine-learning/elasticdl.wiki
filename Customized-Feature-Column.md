@@ -16,7 +16,7 @@ Create the variable for this FeatureColumn associated with the DenseFeature laye
 While executing DenseFeature.call, it will iterate all the feature column elements and call get_dense_tensor to get the transformed dense tensor from the feature columns. Let's take native EmbeddingColumn for example, it will call `embedding_ops.safe_embedding_lookup_sparse` to get the embedding vectors from the sparse input.
 
 ```python
-import tensorflow as tf 
+import tensorflow as tf
 from tensorflow.python.feature_column import feature_column as fc_old
 from tensorflow.python.feature_column import feature_column_v2 as fc_lib
 from tensorflow.python.framework import ops
