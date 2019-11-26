@@ -230,7 +230,7 @@ def get_trainable_items(model):
 
 ## How to replace feature column
 
-The following sample code is about how to replace embedding_column with indicator_column.
+The following sample code is about how to replace embedding_column with customized embedding column.
 
 ```python
 def replace_embedding_column_with_customized_in_feature_layer(feature_layer):
