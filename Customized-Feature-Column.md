@@ -8,7 +8,7 @@ In this doc, we are focuing on how to write a customized embedding feature colum
 
 ## How to write a customzied embedding feature column
 
-1. Define a new class inheriting from [FeatureColumn](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/python/feature_column/feature_column_v2.py#L2121). What's more, we want to customized a embedding column, so it need inherts from [DenseColumn](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/python/feature_column/feature_column_v2.py#L2356).
+1. Define a new class inheriting from [FeatureColumn](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/python/feature_column/feature_column_v2.py#L2121). What's more, we want to customized a embedding column, so it need inhert from [DenseColumn](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/python/feature_column/feature_column_v2.py#L2356).
 2. Implement all the abstract methods. Especially we focus on the following two methods:
 `create_state`  
 Create the variable for this FeatureColumn associated with the DenseFeature layer, such as the embedding variables.  
