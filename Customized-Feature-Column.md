@@ -123,10 +123,6 @@ class CustomizedEmbeddingColumn(
         sparse_tensors = self.categorical_column.get_sparse_tensors(
             transformation_cache, state_manager)
 
-        # Get sparse IDs and weights.
-        sparse_tensors = self.categorical_column.get_sparse_tensors(
-            transformation_cache, state_manager)
-
         sparse_ids = sparse_tensors.id_tensor
         unique_ids, idx = tf.unique(sparse_ids.values)
 
