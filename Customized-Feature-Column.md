@@ -242,3 +242,90 @@ def replace_embedding_column_with_customized_in_feature_layer(feature_layer):
 
     return feature_layer
 ```
+
+## How to assign trained weights to embedding_column
+
+The following code snippets show that how to assign trained weights to embedding_column. Using this method, We can train embedding_columns using customized lookup operator and save model using tensorflow native embedding_column for tf-serving.
+
+Firstly, we define a Keras model with two embedding_columns.
+```python
+import time
+import numpy as np
+import tensorflow as tf 
+
+
+def get_feature_columns():
+    age = tf.feature_column.numeric_column("age", dtype=tf.int64)
+    edu_embedding = tf.feature_column.embedding_column(
+        tf.feature_column.categorical_column_with_hash_bucket(
+        'education', hash_bucket_size=4),
+        4
+    )
+    edu_embedding_1 = tf.feature_column.embedding_column(
+        tf.feature_column.categorical_column_with_hash_bucket(
+        'education_1', hash_bucket_size=4),
+        1
+    )
+    return [age, edu_embedding, edu_embedding_1]
+
+
+def custom_model(feature_columns):
+    input_layers = {}
+    input_layers['age'] = tf.keras.layers.Input(name='age', shape=(1,))
+    input_layers['education'] = tf.keras.layers.Input(name='education', shape=(1,), dtype=tf.string)
+    
+    input_layers['education_1'] = tf.keras.layers.Input(name='education_1', shape=(1,), dtype=tf.string)
+    
+    dense_feature = tf.keras.layers.DenseFeatures(feature_columns=feat_cols)(input_layers)
+    return tf.keras.models.Model(inputs=input_layers, outputs=dense_feature)
+
+feat_cols = get_feature_columns()
+model = custom_model(feat_cols)
+output = model.call(
+    {
+        'age':tf.constant([[10],[16]]),
+        'education':tf.constant([['Bachelors'],['Master']]),
+        'education_1':tf.constant([['Bachelors'],['Master']])
+    }
+)
+print(output)
+```
+
+Next, we will mock trained weights and assign the weights to embedding_columns in the model.
+```python
+import numpy as np
+from tensorflow.python.feature_column.feature_column_v2 import EmbeddingColumn
+
+def mock_embedding_column_weights(feature_columns, dense_feature_name):
+    embedding_column_weights = {}
+    for fc in feature_columns:
+        if isinstance(fc, EmbeddingColumn):
+            variable_name = "/".join([dense_feature_name, fc.name, "embedding_weights:0"])
+            weight_shape = (fc.categorical_column.num_buckets, fc.dimension)
+            embedding_column_weights[variable_name] = np.ones(weight_shape)
+    return embedding_column_weights
+
+
+model_feature_columns = None
+for layer in model.layers:
+    if isinstance(layer, tf.keras.layers.DenseFeatures):
+        model_feature_columns = list(layer._feature_columns)  
+        embedding_column_weights = mock_embedding_column_weights(
+            model_feature_columns, layer.name
+        )
+
+for weight in model.trainable_weights:
+    if weight.name in embedding_column_weights:
+        weight.assign(embedding_column_weights[weight.name])
+
+output = model.call(
+    {
+        'age':tf.constant([[10],[16]]),
+        'education':tf.constant([['Bachelors'],['Master']]),
+        'education_1':tf.constant([['Bachelors'],['Master']]),
+    }
+)
+print(output)
+```
+
+
