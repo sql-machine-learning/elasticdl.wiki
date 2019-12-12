@@ -3,10 +3,10 @@ The instances including Master, Worker, and ParameterServer (PS) in ELasticDL wi
 
 ## Memory Leaks in Master
 1. `tf.keras.metrics` causes a memory leak in the master server.
-#### Problem Description
+### Problem Description
 In ElasticDL, each worker executes evaluation tasks and report the model outputs and corresponding labels to the master by grpc. Then, the master calls `update_state` of `tf.kreas.metrics` to calculate the metrics. Generally, `grpc.server` uses multi-threads to process the grpc request from workers and each thread will call `update_state`. The memory leak will occur if we use multi-threads in `grpc.server`。
 
-#### Experiment
+### Experiment
 The resource configuration:
 ```shell
   --master_resource_request="cpu=1,memory=1024Mi,ephemeral-storage=1024Mi" \
@@ -30,6 +30,11 @@ def _create_master_service(self, args):
             futures.ThreadPoolExecutor(max_workers=1),
 ```
 Then, we view the used memory in the master.
+
+### Cause
+
+
+### Solution
 
 
 ## Memory Leaks in PS
@@ -77,3 +82,7 @@ Then, we view the used memory in PS instances.
 
 ## Memory Leaks in Worker
 1. The memory leak will occur if we use `tf.py_function` to wrap the `lookup_embedding` in the ElasticdDL Embedding layer.. The detail is in tensorflow [issue 35010](https://github.com/tensorflow/tensorflow/issues/35010).
+
+### Cause
+
+### Solution
