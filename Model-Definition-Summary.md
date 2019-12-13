@@ -140,3 +140,4 @@ class CustomModel(tf.keras.Model):
     - Truncate/Padding in feature column normalizer_fn
 3. For sparse input, use the embedding_column or dense embedding layer?
 4. How to decide the hash_bucket_size for the categorical input?
+5. Integration with SQLFlow, how to generate the code of the feature column definition and dataset_fn using code_gen?
