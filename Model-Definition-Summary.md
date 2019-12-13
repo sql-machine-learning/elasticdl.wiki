@@ -102,3 +102,25 @@ model = custom_model(feature_columns, feature_inputs)
 ```
 
 ### Subclass
+
+```python
+class CustomModel(tf.keras.Model):
+    def __init__(self, feature_columns, input_layers):
+        super(CustomModel, self).__init__(name="census_model")
+        self.dense_features = tf.keras.layers.DenseFeatures(feature_columns)
+        self.input_layers = input_layers
+        self.dense_1 = tf.keras.layers.Dense(16, activation="relu")
+        self.dense_2 = tf.keras.layers.Dense(16, activation="relu")
+        self.dense_3 = tf.keras.layers.Dense(1, activation="sigmoid")
+
+    def call(self, inputs, training=False):
+        x = self.dense_features(inputs)
+        x = self.dense_1(x)
+        x = self.dense_2(x)
+        x = self.dense_3(x)
+
+        return x
+
+feature_columns, feature_inputs = get_feature_columns_and_inputs()
+model = CustomModel(feature_columns, feature_inputs)
+```
