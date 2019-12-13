@@ -133,7 +133,7 @@ class CustomModel(tf.keras.Model):
 ```
 
 ## Open questions:
-1. Single shared embedding vs several separate embeddings?
+1. Single shared embedding vs several separate embeddings? Generally the same value in different column from the source data should be treated as different value.
 2. For the feature column input, the instances of a minibatch should be the same size. How to solve the var len input? Such as the clicked item id list.
     - Truncate/Padding in dataset_fn
     - Truncate/Padding in feature column normalizer_fn
