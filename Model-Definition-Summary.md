@@ -131,3 +131,10 @@ For Subclass models:
 class CustomModel(tf.keras.Model):
     def __init__(self, feature_columns, feature_inputs=None):
 ```
+
+## Open questions:
+1. Single shared embedding vs several separate embeddings?
+2. For the feature column input, the instances of a minibatch should be the same size. How to solve the var len input? Such as the clicked item id list.
+    - Truncate/Padding in dataset_fn
+    - Truncate/Padding in feature column normalizer_fn
+3. For sparse input, use the embedding_column or dense embedding layer?
