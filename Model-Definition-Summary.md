@@ -115,17 +115,19 @@ feature_columns = get_feature_columns()
 model = CustomModel(feature_columns)
 ```
 
+### Wide and Deep
+
 ## Integration with SQLFlow
 
 ## Open Questions
 
 1. Single shared embedding vs several separate embeddings? Generally the same value in different column from the source data should be treated as different value.
-    - How to aggregate multiple categorical inputs into a embedding table.
+    - How to aggregate multiple categorical inputs into a embedding table? Different input shouldn't be mapped to the same id.
 2. For the feature column input, the instances of a minibatch should be the same size. How to solve the var len input? Such as the clicked item id list.
     - Truncate/Padding in dataset_fn
     - Truncate/Padding in feature column normalizer_fn
 3. For sparse input, use the embedding_column or dense embedding layer?
 4. How to decide the hash_bucket_size for the categorical input?
-    - statisical
+    - statisical. Calculate the categorical set size, and then multiple it with a constant such as 2, 3 to get the hash bucket size.
 5. Integration with SQLFlow, how to generate the code of the feature column definition and dataset_fn using code_gen
     - TBD
