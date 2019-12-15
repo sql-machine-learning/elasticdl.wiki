@@ -115,22 +115,7 @@ feature_columns = get_feature_columns()
 model = CustomModel(feature_columns)
 ```
 
-### Model Definition Entry point
-
-From the examples above, for the Sequential and Subclass model, we only need `feature_columns`, it's a list of feature column elements, F functional model we need additional `feature_inputs`, it's a dict from the feature_name to tf.keras.Input layer.  
-In order to unify the signature of the model create entry point, we will choose the super set of the parameters.
-For Sequential and Functional models:
-
-```python
-def custom_model(feature_columns, feature_inputs=None):
-```
-
-For Subclass models:
-
-```python
-class CustomModel(tf.keras.Model):
-    def __init__(self, feature_columns, feature_inputs=None):
-```
+## Integration with SQLFlow
 
 ## Open Questions
 
