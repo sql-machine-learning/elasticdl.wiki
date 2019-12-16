@@ -13,4 +13,6 @@ In this doc, we will summarize the issues we filed to external projects. Since E
 [Issue 34793](https://github.com/tensorflow/tensorflow/issues/34793): Sequence pad support for Ragged Tensor when call to_tensor
 
 [Issue 35010](https://github.com/tensorflow/tensorflow/issues/35010): Memory leak with tf.py_function in eager mode using TF 2.0
+
+[Issue 35152](https://github.com/tensorflow/tensorflow/issues/35152): Memory leaks when using tf.strings.split in map_func for tf.data.Dataset.map with eager execution.
 ### Improvement
