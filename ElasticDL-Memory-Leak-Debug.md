@@ -95,7 +95,7 @@ ElasticDL always uses eager execution to train a Keras model, so the input of an
 
 ### 2. Memory leaks when using `tf.strings.split` in `map_func` for `tf.data.Dataset.map` with eager execution.
 #### Problem Description
-If we use `tf.strings.split` in `map_func` to process each element in `tf.data.Dataset`, the used memory grows when we iterate the dataset. What's more, the used memory continue to grow greatly if we repeatly create a same `tf.data.Dataset` instance. However, the used memory keep stable if we use `tf.py_function` to implement the split function.
+If we use `tf.strings.split` in map_func to process each element in tf.data.Dataset, the used memory grows when we iterate the dataset and the used memory is not freed after iteration. What's more, the used memory continues to grow greatly if we repeatedly create the same tf.data.Dataset instance. However, the used memory keeps stable if we use tf.py_function to implement the split function.
 
 #### Experiment
 ```python
@@ -213,7 +213,7 @@ view_used_mem()
 ```
 
 #### Cause
-From the experiment, we can make sure that `tf.strings.split` leads to the memory leak. 
+From the experiment, we can make sure that `tf.strings.split` leads to the memory leak. The [issue 35152](https://github.com/tensorflow/tensorflow/issues/35152) has been submitted to Tensorflow.
 
 #### Solution
 As seen in the above experiment, we can use `tf.py_function` to implement the same logic as `tf.strings.split`. However, the speed of `tf.py_function` is much slower than `tf.strings.split`.
