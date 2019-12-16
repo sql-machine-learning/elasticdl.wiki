@@ -93,9 +93,9 @@ The detail is in tensorflow [issue 35010](https://github.com/tensorflow/tensorfl
 ### Solution in ElasticDL
 ElasticDL always uses eager execution to train a Keras model, so the input of an ElasticDL embedding layer is an `EagerTensor` when executing the training loop in ElasticDL. So, we can directly call `lookup_embedding` when inputs are EagerTensor. 
 
-### 2. Memory leaks when using `tf.string.split` in `map_func` for `tf.data.Dataset.map` with eager execution.
+### 2. Memory leaks when using `tf.strings.split` in `map_func` for `tf.data.Dataset.map` with eager execution.
 #### Problem Description
-If we use `tf.string.split` in `map_func` to process each element in `tf.data.Dataset`, the used memory grows when we iterate the dataset. What's more, the used memory continue to grow greatly if we repeatly create a same `tf.data.Dataset` instance. However, the used memory keep stable if we use `tf.py_function` to implement the split function.
+If we use `tf.strings.split` in `map_func` to process each element in `tf.data.Dataset`, the used memory grows when we iterate the dataset. What's more, the used memory continue to grow greatly if we repeatly create a same `tf.data.Dataset` instance. However, the used memory keep stable if we use `tf.py_function` to implement the split function.
 
 #### Experiment
 ```python
