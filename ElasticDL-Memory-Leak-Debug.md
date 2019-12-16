@@ -189,7 +189,7 @@ FEATURE_NAMES = gen_feature_names(FEATURE_COUNT)
 FEATURE_NAMES = gen_feature_names(FEATURE_COUNT)
 
 start_time = time.time()
-for i in range(3):
+for i in range(4):
     print("loop {}".format(i))
     view_used_mem()
     dataset = create_dataset(FEATURE_NAMES, using_split=True)
@@ -201,7 +201,7 @@ view_used_mem()
 
 # Test used memory by using `tf.py_function`
 start_time = time.time()
-for i in range(3):
+for i in range(4):
     print("loop {}".format(i))
     view_used_mem()
     dataset = create_dataset(FEATURE_NAMES, using_split=False)
