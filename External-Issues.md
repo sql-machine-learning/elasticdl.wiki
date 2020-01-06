@@ -21,7 +21,7 @@ In this doc, we will summarize the issues we filed to external projects. Since E
 
 ### Others
 
-[Issue 34618](https://github.com/tensorflow/tensorflow/issues/34618): Support exporting the transform graph together with keras model definition in TensorFlow 2.0  
+[Issue 34618](https://github.com/tensorflow/tensorflow/issues/34618): Support exporting the transform graph together with the model graph defined using Keras to SavedModel in TensorFlow 2.0.  
 
 [Issue 34793](https://github.com/tensorflow/tensorflow/issues/34793): Sequence pad support for Ragged Tensor when call to_tensor
 
