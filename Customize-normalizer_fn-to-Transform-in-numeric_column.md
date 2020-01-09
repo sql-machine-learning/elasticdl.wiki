@@ -1,0 +1,1 @@
+This document introduces how to customize `normalier_fn` to transform value in `tf.feature_column.numeric_column`.
