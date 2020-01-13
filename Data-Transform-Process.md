@@ -1,6 +1,6 @@
 # Data Transform Process
 
-## Flat the table from narrow to wide
+## Normalize Table Schema: Ensure Wide Table
 
 ## Do Statistics Using SQL
 
