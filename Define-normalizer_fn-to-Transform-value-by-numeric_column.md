@@ -25,7 +25,7 @@ For example, there are 5 features in the training data.
 
 If we want to place "age" and "workclass" to a group and "education", "marital_status" and "hours_per_week"
 to another group. For numeric features "age" and "hours_per_week", we can bucket the value to id. For other category features, we can transform the value to id by lookuping a vocabulary list.
-Suppose the boundaries for "age" and hours_per_week" are \ 
+Suppose the boundaries for "age" and hours_per_week" are \
 "age": [49,100] \
 "hours_per_week": [30,40,50]
 
