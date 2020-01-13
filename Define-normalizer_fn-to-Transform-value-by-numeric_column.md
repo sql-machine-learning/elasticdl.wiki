@@ -25,13 +25,13 @@ For example, there are 5 features in the training data.
 
 If we want to place "age" and "workclass" to a group and "education", "marital_status" and "hours_per_week"
 to another group. For numeric features "age" and "hours_per_week", we can bucket the value to id. For other category features, we can transform the value to id by lookuping a vocabulary list.
-Suppose the boundaries for "age" and hours_per_week" are
-"age": [49,100]
+Suppose the boundaries for "age" and hours_per_week" are \ 
+"age": [49,100] \
 "hours_per_week": [30,40,50]
 
-The vocabularies are:
-"workclass": ["State-gov", "Private", "Local-gov"]
-"education": ["Bachelors", "Bachelors", "Doctorate"]
+The vocabularies are: \
+"workclass": ["State-gov", "Private", "Local-gov"] \
+"education": ["Bachelors", "Bachelors", "Doctorate"] \
 "marital_status": ["Never-married", "Divorced", "Separated"]
 
 In the first group, the id range for "age" is [0, 1, 2] and the id range for "workclass" is [3, 4, 5]. Because the element ids in ["State-gov", "Private", "Local-gov"] must add the offset len([0, 1, 2]) to avoid conflicting with ids of "age". For another group, the "education" ids range is [0, 1, 2] and the  "marital_status" ids range is [3, 4, 5] and the "hours_per_week" ids range is [6, 7, 8, 9]. Now, we can transform the training data into the following table. 
