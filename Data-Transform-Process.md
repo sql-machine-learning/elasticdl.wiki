@@ -31,4 +31,4 @@ Feature Column: Categorical Mapper
 Embedding:  
 
 1. Dense embedding -> tf.keras.layers.Embedding  
-2. Sparse embedding -> embedding_column or tf.keras.layers.Embedding + keras layer for combining. We can use SparseEmbedding too if keras provide the native layer in the future.
+2. Sparse embedding -> embedding_column or tf.keras.layers.Embedding + keras layer for combining. We can use SparseEmbedding too if keras provide the native SparseEmbedding layer in the future.
