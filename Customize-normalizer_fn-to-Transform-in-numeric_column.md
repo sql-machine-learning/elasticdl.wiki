@@ -16,6 +16,7 @@ To make embedding, we need to transform the feature value to id and then use `tf
 During transformation, we should guarantee that the ids between features in the same group cannot conflict. 
 
 For example, there are 5 features in the training data.
+
 | age | workclass | education | marital_status| hours_per_week| 
 | --- | --------- | --------- | -------------- | ------------- |
 | 39 | State-gov | Bachelors | Never-married   |   40          |
