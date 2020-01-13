@@ -17,7 +17,13 @@ We can use keras layer + feature column to do the data transformation. Please lo
 Build the common transform function set using TensorFlow. It can be fed into tf.keras.layers.Lambda or `normalizer_fn` of numeric_column.  
 As the transform function set is built upon TensorFlow op, we can ensure the consistency between training and inference.
 
+Key point: Express the Transform function using COLUMN expression. How to design the syntax to express our function elegantly?  
+
 ### Transform Code Structure
+
+We want to settle down the patten of the mode definition. In this way, we can generate the code according to this pattern.  
+
+Transform Layers => Feature Columns + DenseFeatures => Model Structure  
 
 Transform Work: tf.keras.layers.Lambda
 Multiple Column Transform: tf.keras.layers.Lambda
