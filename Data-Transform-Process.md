@@ -27,8 +27,8 @@ Transform Layers => Feature Columns + DenseFeatures => Neural Network Structure
 
 Transform Work: tf.keras.layers.Lambda  
 Multiple Column Transform: tf.keras.layers.Lambda  
-Feature Column: Categorical Mapper  
+Feature Column: Categorical mapper  
 Embedding:  
 
 1. Dense embedding -> tf.keras.layers.Embedding  
-2. Sparse embedding -> embedding_column or tf.keras.layers.Embedding + keras layer for combining. We can use SparseEmbedding too if keras provide the native SparseEmbedding layer in the future.
+2. Sparse embedding -> Both embedding_column and tf.keras.layers.Embedding + keras combiner layer are fine. We can use SparseEmbedding if keras provides the native SparseEmbedding layer in the future.
