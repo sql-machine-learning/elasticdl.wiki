@@ -32,3 +32,7 @@ Embedding:
 
 1. Dense embedding -> tf.keras.layers.Embedding  
 2. Sparse embedding -> Both embedding_column and tf.keras.layers.Embedding + keras combiner layer are fine. We can use SparseEmbedding if keras provides the native SparseEmbedding layer in the future.
+
+Question:
+
+1. Can Lambda layer handle the Sparse Input or output the Sparse Tensor?  
