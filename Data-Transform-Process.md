@@ -37,3 +37,4 @@ Question:
 
 1. Can Lambda layer handle the Sparse Input or output the Sparse Tensor?  
 2. How to implement the apply_vocab using Lambda Layer?  
+3. How to combine multiple inputs into one and add individual offset to each inputs using Lambda Layer?  
