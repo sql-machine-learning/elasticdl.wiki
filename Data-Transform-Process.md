@@ -36,3 +36,4 @@ Embedding:
 Question:
 
 1. Can Lambda layer handle the Sparse Input or output the Sparse Tensor?  
+2. How to implement the apply_vocab using Lambda Layer?  
