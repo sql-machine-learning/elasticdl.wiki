@@ -25,7 +25,10 @@ We want to settle down the patten of the mode definition. In this way, we can ge
 
 Transform Layers => Feature Columns + DenseFeatures => Neural Network Structure  
 
-Transform Work: tf.keras.layers.Lambda
-Multiple Column Transform: tf.keras.layers.Lambda
-Feature Column: Categorical Mapper
-Embedding: Dense Embedding Layer or embedding_column?
+Transform Work: tf.keras.layers.Lambda  
+Multiple Column Transform: tf.keras.layers.Lambda  
+Feature Column: Categorical Mapper  
+Embedding:  
+
+1. Dense embedding -> tf.keras.layers.Embedding  
+2. Sparse embedding -> embedding_column or tf.keras.layers.Embedding + keras layer for combining. We can use SparseEmbedding too if keras provide the native layer in the future.
