@@ -23,7 +23,7 @@ Key point: Express the Transform function using COLUMN expression. How to design
 
 We want to settle down the patten of the mode definition. In this way, we can generate the code according to this pattern.  
 
-Transform Layers => Feature Columns + DenseFeatures => Model Structure  
+Transform Layers => Feature Columns + DenseFeatures => Neural Network Structure  
 
 Transform Work: tf.keras.layers.Lambda
 Multiple Column Transform: tf.keras.layers.Lambda
