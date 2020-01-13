@@ -29,7 +29,7 @@ Suppose the boundaries for "age" and hours_per_week" are \
 "age": [49,100] \
 "hours_per_week": [30,40,50] 
 
-The vocabularies are:
+The vocabularies are: \
 "workclass": ["State-gov", "Private", "Local-gov"] \
 "education": ["Bachelors", "Bachelors", "Doctorate"] \
 "marital_status": ["Never-married", "Divorced", "Separated"] 
