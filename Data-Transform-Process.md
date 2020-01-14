@@ -11,7 +11,7 @@ Calculate the statistical value for the following transform code_gen.
 ## Generate the Code of Data Transform Stage With SQLFlow
 
 We can use keras layer + feature column to do the data transformation. Please look at the [Google Cloud Sample](https://github.com/GoogleCloudPlatform/training-data-analyst/blob/master/quests/serverlessml/06_feateng_keras/solution/taxifare_fc.ipynb).  
-`dataset_fn` can be auto-generated from the normalized table schema.  
+Idea (Need Sample Code): `dataset_fn` can be auto-generated from the normalized table schema.  
 
 ### Feature Transform Library Based on TensorFlow OP
 
@@ -34,6 +34,8 @@ Embedding:
 
 1. Dense embedding -> tf.keras.layers.Embedding  
 2. Sparse embedding -> Both embedding_column and tf.keras.layers.Embedding + keras combiner layer are fine. We can use SparseEmbedding if keras provides the native SparseEmbedding layer in the future.
+
+## Combine the model definition from model zoo and the generated transform code to the entire submitter code  
 
 Open Questions:  
 
