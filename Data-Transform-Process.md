@@ -8,7 +8,7 @@ Transform the table schema to be wide (aka. one table column one feature) if the
 ## Do Statistics Using SQL
 
 Calculate the statistical value for the following transform code_gen.  
-**Q: How to get statistical vocabulary? File storage?**
+**Q: How to get statistical vocabulary? File storage? Export the model, save the vocabulary values under assets.**
 
 ## Generate the Code of Data Transform Stage With SQLFlow
 
