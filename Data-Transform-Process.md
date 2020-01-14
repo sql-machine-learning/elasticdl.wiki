@@ -16,6 +16,7 @@ We can use keras layer + feature column to do the data transformation. Please lo
 
 Build the common transform function set using TensorFlow. It can be fed into tf.keras.layers.Lambda or `normalizer_fn` of numeric_column.  
 As the transform function set is built upon TensorFlow op, we can ensure the consistency between training and inference.
+The functions in this library can be executed and debugged in both eager mode and graph mode.  
 
 Key point: Express the Transform function using COLUMN expression. How to design the syntax in SQLFlow to express our functions elegantly?  
 
