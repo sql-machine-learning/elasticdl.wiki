@@ -2,7 +2,7 @@
 
 ## Normalize Table Schema: Wide Table
 
-Transform the table schema to be wide (aka. one table column one feature) if the original table schema is not. We implement it using a batch processing job such as a MaxCompute job. After normalizing the table schema, SQLFlow  
+Transform the table schema to be wide (aka. one table column one feature) if the original table schema is not. We implement it using a batch processing job such as a MaxCompute job.    
 Q: How to describe the Table Flatten behavior using SQLFlow?
 
 ## Do Statistics Using SQL
