@@ -10,7 +10,8 @@ Calculate the statistical value for the following transform code_gen.
 
 ## Generate the Code of Data Transform Stage With SQLFlow
 
-We can use keras layer + feature column to do the data transformation. Please look at the [Google Cloud Sample](https://github.com/GoogleCloudPlatform/training-data-analyst/blob/master/quests/serverlessml/06_feateng_keras/solution/taxifare_fc.ipynb).
+We can use keras layer + feature column to do the data transformation. Please look at the [Google Cloud Sample](https://github.com/GoogleCloudPlatform/training-data-analyst/blob/master/quests/serverlessml/06_feateng_keras/solution/taxifare_fc.ipynb).  
+`dataset_fn` can be auto-generated from the normalized table schema.  
 
 ### Feature Transform Library Based on TensorFlow OP
 
