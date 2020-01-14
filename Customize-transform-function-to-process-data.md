@@ -1,6 +1,22 @@
-This document introduces how to define `normalier_fn` to transform feature to id by `tf.feature_column.numeric_column`.
+This document introduces how to define function for `function` of `tf.keras.layers.Lambda` or `normalizer_fn` of `tf.feature_column.numeric_column` to transform feature. 
 
-Using `numeric_column`, we can define `normalizer_fn` to make transformations for input data of each column. For example, we can transform category feature to id with vocabulary list and bucket numeric feature to the bin id. What's more, we can transform sequence feature with padding.
+For `tf.keras.layers.Lambda`
+```python
+tf.keras.layers.Lambda(
+    lambda x: transform_fn(x)
+)
+```
+
+For `tf.feature_column.numeric_column`
+```python
+tf.feature_column.numeric_column(
+    name,
+    dtype=tf.int32,
+    normalizer_fn=transform_fn
+)
+```
+
+The transform function not only can process data during training, but also need to be saved in SavedModel along with keras model. So, we utilize TensorFlow operators to implement the transform function so we can export the function to graph and save it to SaveModel.
 
 
 ## Transform category and numeric feature to id.
