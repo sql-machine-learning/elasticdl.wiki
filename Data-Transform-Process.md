@@ -38,6 +38,6 @@ Embedding:
 Open Questions:  
 
 1. Can Lambda layer handle the input or output of the SparseTensor?  
-2. How to implement the `apply_vocab` using Keras Lambda Layer?  
+2. How to implement the `apply_vocab` from vocab file using Keras Lambda Layer?  
 3. How to combine multiple inputs into one and add individual offset to each inputs at the same time using Lambda Layer?  
 4. What's the code structure of the model defintion using subclass way?  
