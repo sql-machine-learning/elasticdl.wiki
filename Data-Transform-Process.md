@@ -4,16 +4,36 @@
 
 Transform the table schema to be wide (aka. one table column one feature) if the original table schema is not. We implement it using a batch processing job such as a MaxCompute job.    
 **Q: How to describe the Table Flatten behavior using SQLFlow?**
+1. We provide UDF to transform the table and the user can write SQL using the UDF to execute the transformation. In this way, the user must write column names in SQL like:
+```
+CREATE TABLE IF NOT EXIST flatten_table LIFECYCLE 7
+AS SELECT transform_udf(kv_feature) as (age, income, region) FROM source_table.
+```
+In the SQL, "kv_feature" is the column which contains all feature values using a string like "age:60,income:1688,region:USA"
+2. We can launch a pod to parse the feature names from the source table using python. Then, we can generate the SQL and with those feature names to transform the source table to a wide table. 
 
 ## Do Statistics Using SQL
 
 Calculate the statistical value for the following transform code_gen.  
 **Q: How to get statistical vocabulary? File storage? Export the model, save the vocabulary values under assets folder.**  
-code_gen saves the data into file and generate the code with file path.
+In the statistics step, we can analyze and get statistics for each column and save those to a table. 
+
+|feature_name|statistics variable|value
+|-----|-------|-----|
+|age |  mean    | 56.4 |
+|age | variance | 45.3 |
+|income | mean | 1700 |
+|age | variance | 168.2 |
+|region| vocabulary| USA,China,Japan |
+
+After analysis, we can generate the transformation code by "code_gen". For the statistics variables with small size, we can
+directly write those into code like mean and variance. The vocabulary may be very large, the code will be very verbose if we write vocabulary into code. We can save the vocabulary to a file and generate the code with the file path. Then, the vocabulary file will be saved into the image along with the generated code to train.
 
 ## Generate the Code of Data Transform Stage With SQLFlow
 
-We can use keras layer + feature column to do the data transformation. Please look at the [Google Cloud Sample](https://github.com/GoogleCloudPlatform/training-data-analyst/blob/master/quests/serverlessml/06_feateng_keras/solution/taxifare_fc.ipynb).  
+1. We can use keras layer + feature column to do the data transformation. Please look at the [Google Cloud Sample](https://github.com/GoogleCloudPlatform/training-data-analyst/blob/master/quests/serverlessml/06_feateng_keras/solution/taxifare_fc.ipynb).
+2. We can only use keras preprocess layers and Lambda layer with custom `transform_fn` to do the data transformation without feature column. The [design of keras preprocess layers](https://github.com/tensorflow/community/pull/188) have been submitted.
+  
 Idea (Need Sample Code): `dataset_fn` can be auto-generated from the normalized table schema.  
 
 ### Feature Transform Library Based on TensorFlow OP
@@ -26,9 +46,13 @@ Key point: Express the Transform function using COLUMN expression. How to design
 
 ### Transform Code Structure
 
-We want to settle down the patten of the mode definition. In this way, we can generate the code according to this pattern.  
+We want to settle down the pattern of the mode definition. In this way, we can generate the code according to this pattern.  
 
 Transform Layers => Feature Columns + DenseFeatures => Neural Network Structure  
+
+or
+
+Transform Layers => Neural Network Structure  
 
 Transform Work: tf.keras.layers.Lambda  
 Multiple Column Transform: tf.keras.layers.Lambda  
