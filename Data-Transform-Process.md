@@ -64,6 +64,11 @@ Embedding:
 
 ## Combine the model definition from model zoo and the generated transform code to the entire submitter code  
 
+## Model Definition Standara
+
+1. Decouple with the input features and the feature transformation outputs.
+2. Model structure such as the hidden units parameter is not hard coded. Hyper-parameter configuration driven.
+
 Open Questions:  
 
 1. Can Lambda layer handle the input or output of the SparseTensor?  
