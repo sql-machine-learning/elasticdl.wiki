@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXIST flatten_table LIFECYCLE 7
 AS SELECT transform_udf(kv_feature) as (age, income, region) FROM source_table.
 ```
 In the SQL, "kv_feature" is the column which contains all feature values using a string like "age:60,income:1688,region:USA"
-2. We can launch a pod to parse the feature names from the source table using python（PyOdps + UDF）. Then, we can generate the SQL and with those feature names to transform the source table to a wide table. 
+2. We can launch a pod to parse the feature names from the source table using python（[PyOdps](https://pyodps.readthedocs.io/en/latest/) + UDF）. Then, we can generate the SQL and with those feature names to transform the source table to a wide table. 
 
 ## Do Statistics Using SQL
 
