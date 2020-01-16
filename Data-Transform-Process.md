@@ -66,7 +66,7 @@ Embedding:
 
 ## Model Definition Standard
 
-1. Decouple with the input features and the feature transformation outputs.
+1. Decouple the input features and the feature transformation outputs with the Model definition.
 2. Model structure such as the hidden units parameter is not hard coded. Hyper-parameter configuration driven.
 
 ## Open Questions:  
