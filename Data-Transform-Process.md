@@ -37,9 +37,8 @@ directly write those into code like mean and variance. The vocabulary may be ver
   
 **Idea (Need Sample Code): `dataset_fn` can be auto-generated from the normalized table schema.**  
 
-### Feature Transform Library Based on TensorFlow OP
-
-Build the common transform function set using TensorFlow op. It can be fed into tf.keras.layers.Lambda or `normalizer_fn` of numeric_column.  
+### Create Feature Transform Library Based on TensorFlow OP for Transformer word in SQLFlow.
+For each TRANSFORMER word in SQLFlow, we should build the common transform function set using TensorFlow op. It can be fed into tf.keras.layers.Lambda or `normalizer_fn` of numeric_column. For example, we should build a function to hash and bucketize a value to id for "HASH_BUCKET" in SQLFlow.
 As the transform function set is built upon TensorFlow op, we can ensure the consistency between training and inference.  
 **The functions in this library can be executed and debugged in both eager mode and graph mode.**  
 
