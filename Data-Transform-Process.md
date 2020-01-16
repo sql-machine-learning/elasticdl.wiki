@@ -34,7 +34,7 @@ directly write those into code like mean and variance. The vocabulary may be ver
 1. We can use keras layer + feature column to do the data transformation. Please look at the [Google Cloud Sample](https://github.com/GoogleCloudPlatform/training-data-analyst/blob/master/quests/serverlessml/06_feateng_keras/solution/taxifare_fc.ipynb).
 2. We can only use keras preprocess layers and Lambda layer with custom `transform_fn` to do the data transformation without feature column. The [design of keras preprocess layers](https://github.com/tensorflow/community/pull/188) have been submitted.
   
-Idea (Need Sample Code): `dataset_fn` can be auto-generated from the normalized table schema.  
+**Idea (Need Sample Code): `dataset_fn` can be auto-generated from the normalized table schema.**  
 
 ### Feature Transform Library Based on TensorFlow OP
 
