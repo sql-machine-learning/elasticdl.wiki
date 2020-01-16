@@ -13,6 +13,8 @@ In the SQL, "kv_feature" is the column which contains all feature values using a
 
 2. We can launch a pod to parse the feature names from the source table using python（[PyOdps](https://pyodps.readthedocs.io/en/latest/) + UDF）. Then, we can generate the SQL with those feature names to transform the source table to a wide table. 
 
+
+
 ## Do Statistics Using SQL
 
 Calculate the statistical value for the following transform code_gen.  
