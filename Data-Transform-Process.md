@@ -4,22 +4,23 @@
 
 Transform the table schema to be wide (aka. one table column one feature) if the original table schema is not. We implement it using a batch processing job such as a MaxCompute job.    
 **Q: How to describe the Table Flatten behavior using SQLFlow?**
+
 1. We provide UDF to transform the table and the user can write SQL using the UDF to execute the transformation. In this way, the user must write column names in SQL like:
-```
+
+```SQL
 CREATE TABLE IF NOT EXIST flatten_table LIFECYCLE 7
 AS SELECT transform_udf(kv_feature) as (age, income, region) FROM source_table.
 ```
+
 In the SQL, "kv_feature" is the column which contains all feature values using a string like "age:60,income:1688,region:USA"  
 
-2. We can launch a pod to parse the feature names from the source table using python（[PyOdps](https://pyodps.readthedocs.io/en/latest/) + UDF）. Then, we can generate the SQL with those feature names to transform the source table to a wide table. 
-
-
+2. We can launch a pod to parse the feature names from the source table using python（[PyOdps](https://pyodps.readthedocs.io/en/latest/) + UDF）. Then, we can generate the SQL with those feature names to transform the source table to a wide table.  
 
 ## Do Statistics Using SQL
 
 Calculate the statistical value for the following transform code_gen.  
 **Q: How to get statistical vocabulary? File storage? Export the model, save the vocabulary values under assets folder.**  
-In the statistics step, we can analyze and get statistics for each column and save those to a table. 
+In the statistics step, we can analyze and get statistics for each column and save those to a temporary table.  
 
 |feature_name|statistics variable|value
 |-----|-------|-----|
@@ -40,6 +41,7 @@ directly write those into code like mean and variance. The vocabulary may be ver
 **Idea (Need Sample Code): `dataset_fn` can be auto-generated from the normalized table schema.**  
 
 ### Create Feature Transform Library Based on TensorFlow OP for Transformer word in SQLFlow.
+
 For each TRANSFORMER word in SQLFlow, we should build the common transform function set using TensorFlow op. It can be fed into tf.keras.layers.Lambda or `normalizer_fn` of numeric_column. For example, we should build a function to hash and bucketize a value to id for "HASH_BUCKET" in SQLFlow.
 As the transform function set is built upon TensorFlow op, we can ensure the consistency between training and inference.  
 **The functions in this library can be executed and debugged in both eager mode and graph mode.**  
@@ -64,14 +66,14 @@ Embedding:
 1. Dense embedding -> tf.keras.layers.Embedding  
 2. Sparse embedding -> Both embedding_column and tf.keras.layers.Embedding + keras combiner layer are fine. We can use SparseEmbedding if keras provides the native SparseEmbedding layer in the future.
 
-## Combine the model definition from model zoo and the generated transform code to the entire submitter code  
+## Combine the model definition from model zoo and the generated transform code to the complete submitter code  
 
 ## Model Definition Standard
 
 1. Decouple the input features and the feature transformation outputs with the Model definition.
 2. Model structure such as the hidden units parameter is not hard coded. Hyper-parameter configuration driven.
 
-## Open Questions:  
+## Open Questions
 
 1. Can Lambda layer handle the input or output of the SparseTensor?  
 2. How to implement the `apply_vocab` from vocab file using Keras Lambda Layer?  
