@@ -12,7 +12,7 @@ For `tf.feature_column.numeric_column`
 tf.feature_column.numeric_column(
     name,
     dtype=tf.int32,
-    normalizer_fn=transform_fn
+    normalizer_fn=lambda x: transform_fn(x)
 )
 ```
 
@@ -116,109 +116,10 @@ transform_fn = (
 
 ## Transform sequence feature with padding.
 ```python
-def is_ragged(value):
-    """Returns true if `value` is a ragged tensor or ragged tensor value."""
-    return isinstance(
-        value, (tf.RaggedTensor, ragged_tensor_value.RaggedTensorValue)
-    )
-
-
-def pad_ragged_tensor(
-    ragged_tensor, default_value=None, name=None, maxlen=None, padding="pre"
-):
-    self = ragged_tensor
-    with ops.name_scope(name, "RaggedToTensor", [self, default_value]):
-        if default_value is not None:
-            default_value = ops.convert_to_tensor(
-                default_value, name="default_value", dtype=self.dtype
-            )
-
-        # If ragged_rank > 1, then recursively convert the ragged values into a
-        # `Tensor` before we proceed.
-        values = self.values
-        if is_ragged(values):
-            values = pad_ragged_tensor(values, maxlen=maxlen, padding=padding)
-
-        # Tile the default value, if necessary.
-        if default_value is not None:
-            if values.shape.ndims is not None:
-                default_value.shape.with_rank_at_most(values.shape.ndims - 1)
-            if (
-                values.shape.ndims is None
-                or default_value.shape.ndims is None
-                or values.shape.ndims != default_value.shape.ndims + 1
-            ):
-                value_shape = array_ops.shape(values)[1:]
-                default_value = array_ops.broadcast_to(
-                    default_value, value_shape
-                )
-            default_value.shape.assert_is_compatible_with(values.shape[1:])
-
-        # Get the expected dense shape ([nrows, ncols] + value_shape).
-        rt_row_lengths = [self.row_splits[1:] - self.row_splits[:-1]]
-        nrows = (
-            array_ops.shape(self.row_splits, out_type=self._row_splits.dtype)[
-                0
-            ]
-            - 1
-        )
-        ncols = math_ops.maximum(math_ops.reduce_max(rt_row_lengths), 0)
-
-        if maxlen is not None and not is_ragged(self.values):
-            ncols = tf.constant(maxlen, dtype=tf.int64)
-
-        values_shape = array_ops.shape(values, out_type=self._row_splits.dtype)
-        value_shape = values_shape[1:]
-        nvals = values_shape[0]
-
-        # Build a default value if none was supplied.
-        if default_value is None:
-            default_value = array_ops.zeros(value_shape, dtype=values.dtype)
-        default_value.shape.assert_is_compatible_with(values.shape[1:])
-        default_value.set_shape(values.shape[1:])
-
-        # Get the row start indices, and expand to shape=[nrows, 1].
-        starts = array_ops.expand_dims(self.row_splits[:-1], 1)
-
-        # Get the row limit indices, and expand to shape=[nrows, 1].
-        limits = array_ops.expand_dims(self.row_splits[1:], 1)
-
-        # Get the column indices, and expand to shape=[1, ncols].
-        columns = array_ops.expand_dims(math_ops.range(0, ncols), 0)
-        reverse_columns = array_ops.reverse(columns, [-1])
-
-        # Build a list containing the values plus the default value. We will
-        # use tf.gather to collect values from this list for the `Tensor`
-        # (using nvals as the index for the default value).
-        values_and_default = array_ops.concat(
-            [values, array_ops.stack([default_value])], axis=0
-        )
-
-        # Construct a matrix "indices" pointing into values_and_default. I.e.,
-        # output[r, c] = values_and_default[indices[r, c].
-        if padding == "pre" and not is_ragged(self.values):
-            has_value = starts + reverse_columns < limits
-            nondefault_index = (
-                starts
-                + columns
-                - gen_array_ops.reshape(ncols - rt_row_lengths[0], (-1, 1))
-            )
-        else:
-            nondefault_index = starts + columns
-            has_value = nondefault_index < limits
-
-        default_index = array_ops.fill(array_ops.stack([nrows, ncols]), nvals)
-
-        indices = array_ops.where(has_value, nondefault_index, default_index)
-        tensor = array_ops.gather(values_and_default, indices)
-
-        # Gather the results into a `Tensor`.
-        return tensor
-    
 def pad_sequence(x, maxlen):
     x = tf.strings.split(x, sep=",")
     x = tf.strings.to_number(x, tf.int64)
-    return pad_ragged_tensor(x.values, maxlen=maxlen, padding="pre")
+    return x.values.to_tensor(shape=(None, maxlen))
 
 transform_fn = lambda x, maxlen=50: pad_sequence(x, maxlen),
 ```
