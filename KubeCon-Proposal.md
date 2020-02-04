@@ -11,7 +11,9 @@ Kubernetes and Machine Learning
 
 ### Session Description (900 character max)
 
-Tom will introduce ElasticDL, a Kubernetes-native deep learning framework that supports fault-tolerance and elastic scheduling.
+Tom will introduce ElasticDL, a Kubernetes-native deep learning framework built on top of TensorFlow 2.0. Through the Kubernetes-native design, ElasticDL enables fault-tolerance and works with the priority-based preemption of Kubernetes to achieve elastic scheduling for deep learning tasks.
+
+
 
 ### Benefits to the Ecosystem (1500 character max)
 
