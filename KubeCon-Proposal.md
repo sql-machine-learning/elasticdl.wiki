@@ -25,9 +25,6 @@ We provide a distributed communication package, which implements two mainstream 
 
 ## Session Format
 
-When choosing a format, please consider the following:
-- Solo Presentation: 35 minutes, 1 speaker presenting on a topic
-- Dual Presentation: 35 minutes, 2 speakers presenting on a topic
-- Lightning Talk: A brief, 5-minute presentation, max of 1 speaker
-- Panel Discussion: 35 minutes of discussion amongst 2 to 5 speakers, at least one speaker must be a woman
+Dual Presentation: 35 minutes, 2 speakers presenting on a topic
+
 
