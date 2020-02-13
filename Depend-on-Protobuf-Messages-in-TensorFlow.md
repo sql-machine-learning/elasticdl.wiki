@@ -25,7 +25,9 @@ To convert .proto files into .go and .py files, we need protoc, the protobuf com
 1. To compiler all .proto files, which reside in `tensorflow/core/framework`, please type the following command.
 
    ```bash
-   for i in tensorflow/core/framework/*.proto; do protoc --go_out=$GOPATH/src -I $PWD $i; done
+   for i in tensorflow/core/framework/*.proto; do 
+       protoc --go_out=$GOPATH/src -I $PWD $i; 
+   done
    ```
 
    The generated Go source files are in the directory `$GOPATH/src/github.com/tensorflow/tensorflow/tensorflow/go/core/framework/`, because of in all these .proto files, TensorFlow authors put lines like the following:
