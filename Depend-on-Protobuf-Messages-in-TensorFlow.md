@@ -34,3 +34,30 @@ To convert .proto files into .go and .py files, we need protoc, the protobuf com
    option go_package = "github.com/tensorflow/tensorflow/tensorflow/go/core/framework/tensor_go_proto";
    ```
 
+## Use the Protobuf Messages in Go Code
+
+Let us create an example project in `$GOPATH/src/github.com/wangkuiyi/aaa` or anywhere in the `$GOPATH/src` directory, and put in there the following Go source file `a.go`.
+
+```go
+package main
+
+import (
+	"fmt"
+
+	"github.com/tensorflow/tensorflow/tensorflow/go/core/framework/tensor_shape_go_proto"
+)
+
+func main() {
+	var a tensor_shape_go_proto.TensorShapeProto
+	fmt.Println(a.GetDim())
+}
+```
+
+We can now install dependencies and build this program.
+
+```bash
+cd $GOPATH/src/github.com/wangkuiyi/aaa
+go get ./...
+go install
+$GOPATH/bin/aaa
+```
