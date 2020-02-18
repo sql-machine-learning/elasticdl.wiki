@@ -36,3 +36,5 @@ Three pain points for feature column are mentinod in this doc. The following poi
 
 1. The built-in preprocess layer will be released in TF2.2. For the version (< 2.2), we will implement the layers with the same definition. For the version (>= 2.2), we will use the built-in layer directly.  
 2. The built-in layers won't cover the `CONCAT` function. We will provide the layer in ElasticDL pip package.  
+
+## Integration with SQLFlow Model Zoo
