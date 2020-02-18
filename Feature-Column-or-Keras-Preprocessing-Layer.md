@@ -33,3 +33,6 @@ Three pain points for feature column are mentinod in this doc. The following poi
 1. Add a new [concat_column](https://github.com/sql-machine-learning/elasticdl/pull/1719) for the [`CONCAT`](https://github.com/sql-machine-learning/elasticdl/issues/1723) transform function.
 
 ### Keras Preprocess Layer
+
+1. The built-in preprocess layer will be released in TF2.2. For the version (< 2.2), we will implement the layers with the same definition. For the version (>= 2.2), we will use the built-in layer directly.  
+2. The built-in layers won't cover the `CONCAT` function. We will provide the layer in ElasticDL pip package.  
