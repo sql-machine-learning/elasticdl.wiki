@@ -8,9 +8,9 @@ In the [data analysis and transform design](https://github.com/sql-machine-learn
 
 ## Long Term Trend From Open Source Community
 
-In the motivation part from the [RFC](https://github.com/tensorflow/community/pull/188/files) named `Keras Category Inputs`, we can see that the community plan to develop Keras Preprocess Layer to replace the feature column api.
+In the motivation part from the [RFC](https://github.com/tensorflow/community/pull/188/files) named `Keras Category Inputs`, we can see that the community plans to develop Keras Preprocess Layer to replace the feature column api. These layers will be released in TF2.2.
 
-Three pain points for feature column are mentinod in this doc. The following three points are copied from the RFC:
+Three pain points for feature column are mentinod in this doc. The following points are copied from the RFC:
 
 ```MARKDOWN
 * Users have to define both feature columns and Keras Inputs for the model, resulting in code duplication and deviation from DRY (Do not repeat yourself) principle. See this [Github issue](https://github.com/tensorflow/tensorflow/issues/27416).
