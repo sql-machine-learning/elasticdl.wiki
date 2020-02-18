@@ -30,6 +30,6 @@ Three pain points for feature column are mentinod in this doc. The following poi
 
 ### Feature Column
 
-1. Add a new concat_column for the `CONCAT` transform function.
+1. Add a new [concat_column](https://github.com/sql-machine-learning/elasticdl/pull/1719) for the [`CONCAT`](https://github.com/sql-machine-learning/elasticdl/issues/1723) transform function.
 
 ### Keras Preprocess Layer
