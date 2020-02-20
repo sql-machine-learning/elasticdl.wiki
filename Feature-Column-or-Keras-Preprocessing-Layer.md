@@ -22,7 +22,7 @@ Three pain points for feature column are mentinod in this doc. The following poi
 
 In the next code snippet, we use feature columns to transform feature for a DNN model and we have to use the feature names (e.g. "color", "frequencies") to define both `feature_columns` and `tf.keras.Input`. What's more, some `feature_column` are derived from other `feature_columns` and we don't need to create `tf.keras.Input` for them like `indicator_column` in next code snippet.
 
-**Code Sippet 1**
+**Code Snippet 1**
 
 ```python
 import numpy as np
