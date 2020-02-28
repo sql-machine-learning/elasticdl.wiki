@@ -3,7 +3,7 @@
 
 ### Session Title (75 character max)
 
-ElasticDL: a Kubernetes-native System that Elastically Schedule Distributed TensorFlow Jobs
+ElasticDL: A Kubernetes-native Deep Learning Framework
 
 ### Topic
 
@@ -19,7 +19,7 @@ Currently, users start TensorFlow jobs on Kubernetes use Kubeflow, which provide
 
 ElasticDL builds elastic scheduling on top of priority-based preemption to make sure that production jobs do not suffer from preemption, and users can run lower priority jobs to use the cluster fully.
 
-The key to elastic scheduling is fault-tolerance; it ensures that the job doesn't rely on checkpoints to recover from the preemption/failure of some pods of a job. ElasticDL uses the properties of deep learning to realize fault-tolerance.  For a large model that needs many parameter server pods to host, ElasticDL uses the asynchronous SGD algorithm, which doesn't rely on a fixed number of worker pods.  For smaller models like image and speech recongition,  ElasticDL reimplements MPI AllReduce in a Kubernetes-native and fault-tolerable way.
+The key to elastic scheduling is fault-tolerance; it ensures that the job doesn't rely on checkpoints to recover from the preemption/failure of some pods of a job. ElasticDL uses the properties of deep learning to realize fault-tolerance.  For a large model that has big embedding tables and needs many parameter server pods to host, ElasticDL uses the asynchronous SGD algorithm, which doesn't rely on a fixed number of worker pods.  For models like image and speech recongition,  ElasticDL reimplements AllReduce in a Kubernetes-native and fault-tolerable way.
 
 ElasticDL works with TensorFlow Eager Mode. It can extend to work with other deep learning frameworks, including PyTorch and MxNet.
 
