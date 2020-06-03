@@ -1,0 +1,1 @@
+[![Stargazers over time](https://starchart.cc/sql-machine-learning/elasticdl.svg)](https://starchart.cc/sql-machine-learning/elasticdl)
