@@ -107,3 +107,25 @@ computation : communication = 10 : 6
 Speed: 3 * 64 * 50 / 167.9 = 57.2 images/s
 
 Speed-up ratio: 57.2 / 29 = 1.97
+
+## ASI
+
+Worker resource: cpu=4,memory=8192Mi,ephemeral-storage=1024Mi
+
+MobileNetV2
+
+| Workers   | communication   |  Speed   |  Ratio |
+| -- | --------------------------- | -------- | ------ |
+| 1  |   -  | 353.6 images/s  |  1  |
+| 2  | 24% | 503 images/s | 1.42 |
+| 4  | 44.7% | 680 images/s  | 1.92 |
+| 8  | 66.7% | 648 images/s  | 1.83 |
+
+Resnet50
+
+| Workers   | communication   |  Speed   |  Ratio |
+| -- | --------------------------- | -------- | ------ |
+| 1  |   -  | 26.7 images/s  |  1  |
+| 2  | 18% | 41 images/s | 1.57 |
+| 4  | 25% | 68.4 images/s  | 2.56 |
+
