@@ -36,7 +36,9 @@ for epoch in range(EPOCH):
 
 In elacticdl framework, worker nodes pull datasets from master and compute gradients without apply gradients. At the same time, the parameter servers provide parameters to the worker. Worker nodes need to send gradients information back to the ps rather than process it themselves. So the gradients information needs to be displayed.
 
-Here we use PyTorch Tensors and autograd to implement two-layer network; now we no longer use `torch.optim.SGD` to achieve this.
+Here we use PyTorch Tensors and autograd to implement two-layer network. 
+
+Now we no longer use `torch.optim.SGD` to achieve this, `weight.data` and `weight.grad.data` is the solution.
 ```python
 # -*- coding: utf-8 -*-
 import torch
