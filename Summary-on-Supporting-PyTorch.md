@@ -63,6 +63,7 @@ print(y.grad)
         [4.5000, 4.5000]])
 ```
 
+ If `x` is a Tensor that has `x.requires_grad=True` then `x.grad` is another Tensor holding the gradient of `x` with respect to some scalar value.
 ```python
 # hook
 grads = {}
