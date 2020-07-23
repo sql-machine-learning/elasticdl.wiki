@@ -23,3 +23,14 @@ Push parameters to PS:[elastic/python/worker/ps_client.py](https://github.com/sq
 
 ### How to print gradient information directly in PyTorch.
 Usually, we train in PyTorch with an `optimizer`.
+```python
+# training and testing
+for epoch in range(EPOCH):
+    for step, (b_x, b_y) in enumerate(train_loader):   # gives batch data, normalize x when iterate train_loader
+
+        output = cnn(b_x)[0]            # cnn output
+        loss = loss_func(output, b_y)   # cross entropy loss
+        optimizer.zero_grad()           # clear gradients for this training step
+        loss.backward()                 # backpropagation, compute gradients
+        optimizer.step()                # apply gradients
+```
