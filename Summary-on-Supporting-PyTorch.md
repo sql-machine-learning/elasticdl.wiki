@@ -19,3 +19,7 @@ run task (training/evaluation/prediction).Only calculate the gradient and report
 
 ### PS Client:
 Push parameters to PS:[elastic/python/worker/ps_client.py](https://github.com/sql-machine-learning/elasticdl/blob/7df61c6be9c649e52cabc68d71f02b1b81474214/elasticdl/python/worker/ps_client.py#L32)
+***
+
+### How to print gradient information directly in PyTorch.
+Usually, we train in PyTorch with an `optimizer`.
