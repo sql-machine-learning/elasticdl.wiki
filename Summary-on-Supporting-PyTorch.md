@@ -86,15 +86,7 @@ print(grads['z'])
 
 # Example about MNIST PyTorch
 ```python
-# Dependencies:
-# torch: 0.4
-# torchvision
-# matplotlib
-# library
-# standard library
 import os
-
-# third-party library
 import torch
 import torch.nn as nn
 import torch.utils.data as Data
