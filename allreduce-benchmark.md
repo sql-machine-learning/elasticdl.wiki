@@ -55,7 +55,7 @@ Speed-up ratio: 5.65 / 3.1 = 1.82
 MobileNetV2 is a communication-intensive model and its
 trainable parameters number of MoblieNetV2 is 2,236,682.
 
-| Workers   |  computation/communication  |  Speed   |  Ratio |
+| Workers   |  computation/communication  |  Speed   |  Speedup Ratio |
 | -- | --------------------------- | -------- | ------ |
 | 1  |   -  | 29 images/s  |  1  |
 | 2  | 10: 3 | 44.7 images/s | 1.54 |
