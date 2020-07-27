@@ -110,6 +110,8 @@ Speed-up ratio: 57.2 / 29 = 1.97
 
 ## ASI
 
+### CPU only
+
 Worker resource: cpu=4,memory=8192Mi,ephemeral-storage=1024Mi
 
 MobileNetV2
@@ -129,3 +131,18 @@ Resnet50
 | 2  | 18% | 41 images/s | 1.57 |
 | 4  | 25% | 68.4 images/s  | 2.56 |
 | 8  | 32% | 123 images/s | 4.61 |
+
+### GPU
+
+Data: ImageNet shape (224, 224, 3)
+mini-batch size : 64
+
+A task per 16 minibatches
+
+Resnet50
+
+| Workers   | total task time  | forward time  | allreduce time| tensor.numpy() time|
+| --------- | --------------- | -------- | ------ | ---------- |
+| 1 (local) | 5s |  5s | 0s  |  - | - |
+| 2  |  13.1s | 2.5s  |   10.6s | 3.7s |
+| 4  | 21.1s  | 2.9s | 18.2s |  4.3s |
