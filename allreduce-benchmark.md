@@ -13,9 +13,9 @@ Worker resource: cpu=0.3,memory=2048Mi,ephemeral-storage=1024Mi
 Resnet50 is a computation-intensive model and its trainable parameters number
 for cifar10 is 23,555,082.
 
-| Workers   |  computation/communication  |  Speed   |  Ratio |
+| Workers   |  computation/communication  |  Speed   |  Speedup Ratio |
 | -- | --------------------------- | -------- | ------ |
-| 1  |   -  | 3.1 images/s  |  1  |
+| 1  |   0%  | 3.1 images/s  |  1  |
 | 2  | 10: 1 | 5.65 images/s | 1.82 |
 
 1 worker (local):
@@ -55,7 +55,7 @@ Speed-up ratio: 5.65 / 3.1 = 1.82
 MobileNetV2 is a communication-intensive model and its
 trainable parameters number of MoblieNetV2 is 2,236,682.
 
-| Workers   |  computation/communication  |  Speed   |  Ratio |
+| Workers   |  computation/communication  |  Speed   |  Speedup Ratio |
 | -- | --------------------------- | -------- | ------ |
 | 1  |   -  | 29 images/s  |  1  |
 | 2  | 10: 3 | 44.7 images/s | 1.54 |
@@ -116,18 +116,18 @@ Worker resource: cpu=4,memory=8192Mi,ephemeral-storage=1024Mi
 
 MobileNetV2
 
-| Workers   | communication   |  Speed   |  Ratio |
+| Workers   | communication   |  Speed   |  Speedup Ratio |
 | -- | --------------------------- | -------- | ------ |
-| 1  |   -  | 353.6 images/s  |  1  |
+| 1  |   0%  | 353.6 images/s  |  1  |
 | 2  | 24% | 503 images/s | 1.42 |
 | 4  | 44.7% | 680 images/s  | 1.92 |
 | 8  | 66.7% | 648 images/s  | 1.83 |
 
 Resnet50
 
-| Workers   | communication   |  Speed   |  Ratio |
+| Workers   | communication   |  Speed   |  Speedup Ratio |
 | -- | --------------------------- | -------- | ------ |
-| 1  |   -  | 26.7 images/s  |  1  |
+| 1  |   0%  | 26.7 images/s  |  1  |
 | 2  | 18% | 41 images/s | 1.57 |
 | 4  | 25% | 68.4 images/s  | 2.56 |
 | 8  | 32% | 123 images/s | 4.61 |
