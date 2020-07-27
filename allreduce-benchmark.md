@@ -139,12 +139,20 @@ mini-batch size : 64
 
 A task per 16 minibatches
 
-Resnet50
+MobileNetV2
 
 1024 images/task
 
+| Workers   | total task time  | allreduce time| tensor.numpy() time| apply_gradients | forward + backward|
+| --------- | --------------- | -------- | ------ | ---------- |  --- |
+| 1 (local) | 6.06s  |  - | - |  5.59s | 0.47s |
+| 2  |  8.34s  |   7.25026 | 5.79s | 0.6s | 0.49s |
+| 4  |  10.2029s  | 8.9s |  5.78s | 0.71s | 0.49s  |
+
+Resnet50
+
 | Workers   | total task time  | allreduce time| tensor.numpy() time| apply_gradients |
 | --------- | --------------- | -------- | ------ | ---------- |
-| 1 (local) | 6.06s  | 0s  |  - | - |  5.59s |
-| 2  |  8.34s  |   7.25026 | 5.79s | 0.6s |
-| 4  |  10.2029s  | 8.9s |  5.78s | 0.71s |
+| 1 (local) | 6.1s  |  - | - |  4.16s |  2.0s |
+| 2  |  13.76s  | 10.36s | 5.04s | 1.35s | 1.99s |
+| 4  |  18s  | 14.67s |  5.14s | 1.30s | 2.03s |
