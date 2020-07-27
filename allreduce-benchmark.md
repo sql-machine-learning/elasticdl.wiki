@@ -134,15 +134,17 @@ Resnet50
 
 ### GPU
 
-Data: ImageNet shape (224, 224, 3)
+Data: ImageNet shape (256, 256, 3)
 mini-batch size : 64
 
 A task per 16 minibatches
 
 Resnet50
 
-| Workers   | total task time  | forward time  | allreduce time| tensor.numpy() time|
+1024 images/task
+
+| Workers   | total task time  | allreduce time| tensor.numpy() time| apply_gradients |
 | --------- | --------------- | -------- | ------ | ---------- |
-| 1 (local) | 5s |  5s | 0s  |  - | - |
-| 2  |  13.1s | 2.5s  |   10.6s | 3.7s |
-| 4  | 21.1s  | 2.9s | 18.2s |  4.3s |
+| 1 (local) | 6.06s  | 0s  |  - | - |  5.59s |
+| 2  |  8.34s  |   7.25026 | 5.79s | 0.6s |
+| 4  |  10.2029s  | 8.9s |  5.78s | 0.71s |
