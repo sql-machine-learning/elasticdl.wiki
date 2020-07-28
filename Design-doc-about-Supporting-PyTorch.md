@@ -53,6 +53,32 @@ def show():
 if __name__ == '__main__':
     show()
 ```
+## MNIST Example
+
+This dataset is in numpy array format, and has been stored using pickle, a python-specific format for serializing data. Each image is 28 x 28, and is being stored as a flattened row of length 784 (=28x28). Let’s take a look at one; we need to reshape it to 2d first.
+```python
+plt.imshow(train_data.train_data[0].numpy(), cmap='gray')
+plt.title('%i' % train_data.train_labels[0])
+plt.show()
+```
+
+PyTorch uses `torch.tensor`, rather than `numpy` arrays.
+```python
+x_train, y_train, x_valid, y_valid = map(
+    torch.tensor, (x_train, y_train, x_valid, y_valid)
+)
+```
+Or we can convert our data like this.
+```python
+train_data = torchvision.datasets.MNIST(
+    root='./mnist/',
+    train=True,                                     # this is training data
+    transform=torchvision.transforms.ToTensor(),    # Converts a PIL.Image or numpy.ndarray to
+                                                    # torch.FloatTensor of shape (C x H x W) and normalize in the range [0.0, 1.0]
+    download=DOWNLOAD_MNIST,
+)
+```
+
 
 
 # Training Loop 
@@ -175,7 +201,7 @@ for epoch in range(EPOCH):
         loss.backward()
         with torch.no_grad():
             for param in cnn.parameters():
-                param.data -= learning_rate * param.grad.data
+                param -= learning_rate * param.grad
 
         if step % 50 == 0:
             test_output, last_layer = (test_x)
