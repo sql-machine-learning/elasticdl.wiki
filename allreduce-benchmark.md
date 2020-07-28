@@ -149,6 +149,8 @@ MobileNetV2
 | 2  |  8.34s  |   7.25026 | 5.79s | 0.6s | 0.49s |
 | 4  |  10.2029s  | 8.9s |  5.78s | 0.71s | 0.49s  |
 
+![MobileNetV2](https://user-images.githubusercontent.com/18071380/88671195-96582200-d118-11ea-828e-31ecdda78bc0.png)
+
 Resnet50
 
 | Workers   | total task time  | allreduce time| tensor.numpy() time| apply_gradients |
@@ -156,3 +158,5 @@ Resnet50
 | 1 (local) | 6.1s  |  - | - |  4.16s |  2.0s |
 | 2  |  13.76s  | 10.36s | 5.04s | 1.35s | 1.99s |
 | 4  |  18s  | 14.67s |  5.14s | 1.30s | 2.03s |
+
+![Resnet50](https://user-images.githubusercontent.com/18071380/88671502-f222ab00-d118-11ea-9e78-a341ff762797.png)
