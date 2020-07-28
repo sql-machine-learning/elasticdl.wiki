@@ -16,7 +16,7 @@ Epoch:  1 | Step:  1 | batch x:  tensor([2., 1., 4., 6., 3.]) | batch y:  tensor
 Epoch:  2 | Step:  0 | batch x:  tensor([10.,  7.,  3.,  5.,  9.]) | batch y:  tensor([1., 4., 8., 6., 2.])
 Epoch:  2 | Step:  1 | batch x:  tensor([1., 6., 4., 2., 8.]) | batch y:  tensor([10.,  5.,  7.,  9.,  3.])
 ```
-Another advantage of DataLoader is that the datasize can be adjusted automatically according to the batch size.
+Another advantage of DataLoader is that the data size can be adjusted automatically according to the batch size.
 As we set `BATCH_SIZE = 7`, the result is as follows. The remaining data in this epoch will be returned at `step = 1`.
 ```
 Epoch:  0 | Step:  0 | batch x:  tensor([1., 7., 2., 8., 9., 6., 3.]) | batch y:  tensor([10.,  4.,  9.,  3.,  2.,  5.,  8.])
@@ -82,6 +82,23 @@ train_data = torchvision.datasets.MNIST(
 
 
 # Training Loop 
+ElasticDL holds master-worker architecture. Workers get model parameters from parameter server (PS), compute gradients using different training data, and send computed gradients to PS. PS iteratively updates these model parameters using gradients sent by workers.
+In our training loop, the gradient information of the neural network needs to be calculated and transmitted between the master and the worker.
+The advanced API in PyTorch such as `torch.optim` is not available,we had to update the value of each parameter by name, and manually zero the gradient of each parameter, as follows:
+```python
+with torch.no_grad():
+    weights -= weights.grad * lr
+    bias -= bias.grad * lr
+    weights.grad.zero_()
+    bias.grad.zero_()
+```
+`torch.no_grad()` context is necessary because we don't want to record these operations in the next gradient calculation.
+To go further, we can use `model.parameters()` and `model.zero_grad()` (defined by PyTorch for `nn.Module`) to make these steps more concise, and there will be no errors of forgetting some parameters, especially when we build a complex model:
+```python
+with torch.no_grad():
+    for param in model.parameters(): param -= param.grad * lr
+    model.zero_grad()
+```
 1 不使用Pytorch optimizer API的情况下，自己使用low level API，获得gradient，
 且使用 p = p - lr *g 的更新公示 训练 mnist，确保模型收敛
 
