@@ -136,12 +136,11 @@ Resnet50
 
 Data: ImageNet shape (256, 256, 3)
 mini-batch size : 64
-
-A task per 16 minibatches
+1024 images/task
 
 MobileNetV2
-
-1024 images/task
+34 trainable weights
+Trainable params: 2,386,084
 
 | Workers   | total task time  | allreduce time| tensor.numpy() time| apply_gradients | forward + backward|
 | --------- | --------------- | -------- | ------ | ---------- |  --- |
@@ -152,6 +151,8 @@ MobileNetV2
 ![MobileNetV2](https://user-images.githubusercontent.com/18071380/88671195-96582200-d118-11ea-828e-31ecdda78bc0.png)
 
 Resnet50
+214 trainable weights
+Trainable params: 23,739,492
 
 | Workers   | total task time  | allreduce time| tensor.numpy() time| apply_gradients |
 | --------- | --------------- | -------- | ------ | ---------- |
