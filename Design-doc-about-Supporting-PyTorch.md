@@ -4,6 +4,11 @@ ElasticDL is an open-source distributed deep learning programming framework base
 However, this project only supports tensorflow. Considering that PyTorch is more widely used in academia, this project will improve and support PyTorch.
 
 # Dataloader
+
+PyTorch has an abstract Dataset class. A Dataset can be anything that has a `__len__` function (called by Python’s standard `len` function) and a `__getitem__` function as a way of indexing into it. This[tutorial](https://pytorch.org/tutorials/beginner/data_loading_tutorial.html) walks through a nice example of creating a custom `FacialLandmarkDataset` class as a subclass of `Dataset`.
+
+PyTorch’s [TensorDataset](https://pytorch.org/docs/stable/_modules/torch/utils/data/dataset.html#TensorDataset) is a Dataset wrapping tensors. By defining a length and way of indexing, this also gives us a way to iterate, index, and slice along the first dimension of a tensor. This will make it easier to access both the independent and dependent variables in the same line as we train.
+
 DataLoader is a tool used to package your data. So you have to load your own (NumPy array or other) data format into Tensor, and then put it into this wrapper. Using DataLoader help you iterate data efficiently.
 
 As we set `BATCH_SIZE = 5`, 5 data are exported for learning in a step. The result is as follows.
@@ -53,7 +58,7 @@ def show():
 if __name__ == '__main__':
     show()
 ```
-## MNIST Example
+### MNIST Example
 
 This dataset is in numpy array format, and has been stored using pickle, a python-specific format for serializing data. Each image is 28 x 28, and is being stored as a flattened row of length 784 (=28x28). Let’s take a look at one; we need to reshape it to 2d first.
 ```python
@@ -99,11 +104,60 @@ with torch.no_grad():
     for param in model.parameters(): param -= param.grad * lr
     model.zero_grad()
 ```
-1 不使用Pytorch optimizer API的情况下，自己使用low level API，获得gradient，
-且使用 p = p - lr *g 的更新公示 训练 mnist，确保模型收敛
 
 
 # Work with PS_client
+This [document](https://github.com/sql-machine-learning/elasticdl/blob/develop/docs/designs/parameter_server.md) describes the design of a distributed parameter server for ElasticDL.
+```python
+class PSClient(object):
+    def __init__(self, ps_stubs):
+        self.ps_stubs = ps_stubs
+        self.ps_num = len(self.ps_stubs)
+        self.parameter_to_ps = {}
+        self.ps_to_parameter = {}
+
+    def pull_embedding_vectors(self, layer_name, embedding_ids):
+        return new_embeddings
+
+    def partition_dense_parameters(self, param_names):
+        # Partition dense parameters to PS
+        # ps_id = string_to_id(param_name)
+        
+    def push_dense_parameters(self, parameters, ps_id, version):
+        # Push dense parameters to PS
+        # Args:parameters: a list of Tensors
+        #     ps_id: PS id
+        #     version: model version
+
+    def push_gradients(self, grads, edl_grads, learning_rate, model_versions,):
+        # Push gradients to PS. There two kinds of gradients:
+        # - gradients of normal layers
+        # - sparse gradients of ElasticDL embedding layers
+        # 1. handle grads
+        # 2. handle sparse grads of elasticdl embedding layers
+        # Sum up the values of the duplicated indices in the
+        # gradients. It can reduce the gradient payload of the
+        # dense embedding.
+        # 3. push gradients to PS
+```
+
+### Model Parameter Access from Worker
+Each PS pod has a RPC servicer to provide RPC services. Workers use RPC services to pull model parameters. `pull_variable` service is to pull all non-embedding parameters. `pull_embedding_vector` service is to pull embedding vectors specified by an embedding layer name and a list of discrete IDs.
+```python
+service PServer{
+    rpc pull_variable(PullModelRequest) returns (PullModelResponse);
+    rpc pull_embedding_vector(PullEmbeddingVectorRequest) returns (Tensor);
+}
+```
+### Model Parameter Update
+A worker computes gradients in each training iteration, which contain gradients for non-embedding parameters and some embedding vectors if applicable. The worker partitions these gradients using their corresponding parameter names or discrete IDs for embedding vectors. Then the worker sends gradient partitions to their corresponding PS pods by RPC calls `push_gradient`.
+```python
+service PServer{
+    rpc push_gradient(PushGradientRequest) returns (PushGradientResponse);
+}
+```
+When a PS pod receives gradients in `push_gradient`, it uses a PyTorch optimizer to apply gradients to non-embedding parameters.
+
 
 # Code
 ```python
