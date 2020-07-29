@@ -5,12 +5,159 @@ However, this project only supports tensorflow. Considering that PyTorch is more
 
 # Dataloader
 
+PyTorch has an abstract Dataset class. A Dataset can be anything that has a `__len__` function (called by Python’s standard `len` function) and a `__getitem__` function as a way of indexing into it. This[tutorial](https://pytorch.org/tutorials/beginner/data_loading_tutorial.html) walks through a nice example of creating a custom `FacialLandmarkDataset` class as a subclass of `Dataset`.
+
+PyTorch’s [TensorDataset](https://pytorch.org/docs/stable/_modules/torch/utils/data/dataset.html#TensorDataset) is a Dataset wrapping tensors. By defining a length and way of indexing, this also gives us a way to iterate, index, and slice along the first dimension of a tensor. This will make it easier to access both the independent and dependent variables in the same line as we train.
+
+DataLoader is a tool used to package your data. So you have to load your own (NumPy array or other) data format into Tensor, and then put it into this wrapper. Using DataLoader help you iterate data efficiently.
+
+As we set `BATCH_SIZE = 5`, 5 data are exported for learning in a step. The result is as follows.
+
+```
+Epoch:  0 | Step:  0 | batch x:  tensor([5., 6., 2., 1., 8.]) | batch y:  tensor([ 6.,  5.,  9., 10.,  3.])
+Epoch:  0 | Step:  1 | batch x:  tensor([ 7.,  3.,  9.,  4., 10.]) | batch y:  tensor([4., 8., 2., 7., 1.])
+Epoch:  1 | Step:  0 | batch x:  tensor([ 8., 10.,  5.,  7.,  9.]) | batch y:  tensor([3., 1., 6., 4., 2.])
+Epoch:  1 | Step:  1 | batch x:  tensor([2., 1., 4., 6., 3.]) | batch y:  tensor([ 9., 10.,  7.,  5.,  8.])
+Epoch:  2 | Step:  0 | batch x:  tensor([10.,  7.,  3.,  5.,  9.]) | batch y:  tensor([1., 4., 8., 6., 2.])
+Epoch:  2 | Step:  1 | batch x:  tensor([1., 6., 4., 2., 8.]) | batch y:  tensor([10.,  5.,  7.,  9.,  3.])
+```
+Another advantage of DataLoader is that the data size can be adjusted automatically according to the batch size.
+As we set `BATCH_SIZE = 7`, the result is as follows. The remaining data in this epoch will be returned at `step = 1`.
+```
+Epoch:  0 | Step:  0 | batch x:  tensor([1., 7., 2., 8., 9., 6., 3.]) | batch y:  tensor([10.,  4.,  9.,  3.,  2.,  5.,  8.])
+Epoch:  0 | Step:  1 | batch x:  tensor([ 5., 10.,  4.]) | batch y:  tensor([6., 1., 7.])
+Epoch:  1 | Step:  0 | batch x:  tensor([1., 6., 7., 5., 2., 9., 8.]) | batch y:  tensor([10.,  5.,  4.,  6.,  9.,  2.,  3.])
+Epoch:  1 | Step:  1 | batch x:  tensor([10.,  3.,  4.]) | batch y:  tensor([1., 8., 7.])
+Epoch:  2 | Step:  0 | batch x:  tensor([ 4.,  1.,  9.,  5.,  7.,  8., 10.]) | batch y:  tensor([ 7., 10.,  2.,  6.,  4.,  3.,  1.])
+Epoch:  2 | Step:  1 | batch x:  tensor([3., 2., 6.]) | batch y:  tensor([8., 9., 5.])
+```
+
+```python
+import torch
+import torch.utils.data as Data
+
+BATCH_SIZE = 5
+x = torch.linspace(1, 10, 10)       # this is x data (torch tensor)
+y = torch.linspace(10, 1, 10)       # this is y data (torch tensor)
+
+torch_dataset = Data.TensorDataset(x, y)
+loader = Data.DataLoader(
+    dataset=torch_dataset,      # torch TensorDataset format
+    batch_size=BATCH_SIZE,      # mini batch size
+    shuffle=True,               # random shuffle for training
+    num_workers=2,              # subprocesses for loading data
+)
+def show():
+    for epoch in range(3):   # train entire dataset 3 times
+        for step, (batch_x, batch_y) in enumerate(loader):  # for each training step
+            # train your data...
+            print('Epoch: ', epoch, '| Step: ', step, '| batch x: ',
+            batch_x, '| batch y: ', batch_y)
+            # print('Epoch: ', epoch, '| Step: ', step, '| batch x: ',
+            #       batch_x.numpy(), '| batch y: ', batch_y.numpy())
+if __name__ == '__main__':
+    show()
+```
+### MNIST Example
+
+This dataset is in numpy array format, and has been stored using pickle, a python-specific format for serializing data. Each image is 28 x 28, and is being stored as a flattened row of length 784 (=28x28). Let’s take a look at one; we need to reshape it to 2d first.
+```python
+plt.imshow(train_data.train_data[0].numpy(), cmap='gray')
+plt.title('%i' % train_data.train_labels[0])
+plt.show()
+```
+
+PyTorch uses `torch.tensor`, rather than `numpy` arrays.
+```python
+x_train, y_train, x_valid, y_valid = map(
+    torch.tensor, (x_train, y_train, x_valid, y_valid)
+)
+```
+Or we can convert our data like this.
+```python
+train_data = torchvision.datasets.MNIST(
+    root='./mnist/',
+    train=True,                                     # this is training data
+    transform=torchvision.transforms.ToTensor(),    # Converts a PIL.Image or numpy.ndarray to
+                                                    # torch.FloatTensor of shape (C x H x W) and normalize in the range [0.0, 1.0]
+    download=DOWNLOAD_MNIST,
+)
+```
+
+
+
 # Training Loop 
-1 不使用Pytorch optimizer API的情况下，自己使用low level API，获得gradient，
-且使用 p = p - lr *g 的更新公示 训练 mnist，确保模型收敛
+ElasticDL holds master-worker architecture. Workers get model parameters from parameter server (PS), compute gradients using different training data, and send computed gradients to PS. PS iteratively updates these model parameters using gradients sent by workers.
+In our training loop, the gradient information of the neural network needs to be calculated and transmitted between the master and the worker.
+The advanced API in PyTorch such as `torch.optim` is not available,we had to update the value of each parameter by name, and manually zero the gradient of each parameter, as follows:
+```python
+with torch.no_grad():
+    weights -= weights.grad * lr
+    bias -= bias.grad * lr
+    weights.grad.zero_()
+    bias.grad.zero_()
+```
+`torch.no_grad()` context is necessary because we don't want to record these operations in the next gradient calculation.
+To go further, we can use `model.parameters()` and `model.zero_grad()` (defined by PyTorch for `nn.Module`) to make these steps more concise, and there will be no errors of forgetting some parameters, especially when we build a complex model:
+```python
+with torch.no_grad():
+    for param in model.parameters(): param -= param.grad * lr
+    model.zero_grad()
+```
 
 
 # Work with PS_client
+This [document](https://github.com/sql-machine-learning/elasticdl/blob/develop/docs/designs/parameter_server.md) describes the design of a distributed parameter server for ElasticDL.
+```python
+class PSClient(object):
+    def __init__(self, ps_stubs):
+        self.ps_stubs = ps_stubs
+        self.ps_num = len(self.ps_stubs)
+        self.parameter_to_ps = {}
+        self.ps_to_parameter = {}
+
+    def pull_embedding_vectors(self, layer_name, embedding_ids):
+        return new_embeddings
+
+    def partition_dense_parameters(self, param_names):
+        # Partition dense parameters to PS
+        # ps_id = string_to_id(param_name)
+        
+    def push_dense_parameters(self, parameters, ps_id, version):
+        # Push dense parameters to PS
+        # Args:parameters: a list of Tensors
+        #     ps_id: PS id
+        #     version: model version
+
+    def push_gradients(self, grads, edl_grads, learning_rate, model_versions,):
+        # Push gradients to PS. There two kinds of gradients:
+        # - gradients of normal layers
+        # - sparse gradients of ElasticDL embedding layers
+        # 1. handle grads
+        # 2. handle sparse grads of elasticdl embedding layers
+        # Sum up the values of the duplicated indices in the
+        # gradients. It can reduce the gradient payload of the
+        # dense embedding.
+        # 3. push gradients to PS
+```
+
+### Model Parameter Access from Worker
+Each PS pod has a RPC servicer to provide RPC services. Workers use RPC services to pull model parameters. `pull_variable` service is to pull all non-embedding parameters. `pull_embedding_vector` service is to pull embedding vectors specified by an embedding layer name and a list of discrete IDs.
+```python
+service PServer{
+    rpc pull_variable(PullModelRequest) returns (PullModelResponse);
+    rpc pull_embedding_vector(PullEmbeddingVectorRequest) returns (Tensor);
+}
+```
+### Model Parameter Update
+A worker computes gradients in each training iteration, which contain gradients for non-embedding parameters and some embedding vectors if applicable. The worker partitions these gradients using their corresponding parameter names or discrete IDs for embedding vectors. Then the worker sends gradient partitions to their corresponding PS pods by RPC calls `push_gradient`.
+```python
+service PServer{
+    rpc push_gradient(PushGradientRequest) returns (PushGradientResponse);
+}
+```
+When a PS pod receives gradients in `push_gradient`, it uses a PyTorch optimizer to apply gradients to non-embedding parameters.
+
 
 # Code
 ```python
@@ -125,7 +272,7 @@ for epoch in range(EPOCH):
         loss.backward()
         with torch.no_grad():
             for param in cnn.parameters():
-                param.data -= learning_rate * param.grad.data
+                param -= learning_rate * param.grad
 
         if step % 50 == 0:
             test_output, last_layer = (test_x)

@@ -58,20 +58,11 @@ Resnet50
 
 Data: ImageNet shape (256, 256, 3)
 mini-batch size : 64
-
-A task per 16 minibatches
-
-MobileNetV2
-
 1024 images/task
 
-| Workers   | speed | total task time  | allreduce time| tensor.numpy() time| apply_gradients |
-| --------- | ----- | --------------- | -------- | ------ | ---------- | 
-| 1 (local) | 169 images/s | 6.06s  |  - | - |  5.59s |
-| 2  | 246 images/s | 8.34s  |   7.25026 | 5.79s | 0.6s |
-| 4  | 401 images/s | 10.2029s | 8.9s |  5.78s | 0.71s |
-
 Resnet50
+214 trainable weights
+Trainable params: 23,739,492
 
 | Workers   | speed | total task time  | allreduce time| tensor.numpy() time| apply_gradients |
 | --------- | ----- | --------------- | -------- | ------ | ---------- |
@@ -79,10 +70,34 @@ Resnet50
 | 2  | 148 images/s| 13.76s | 10.36s | 5.04s | 1.35s |
 | 4  | 228 images/s| 18s | 14.67s |  5.14s | 1.30s |
 
+![Resnet50](https://user-images.githubusercontent.com/18071380/88752262-0fdd2800-d18c-11ea-8b37-83ba5662e53d.png)
+
+MobileNetV2
+158 trainable weights
+Trainable params: 2,386,084
+
+| Workers   | speed | total task time  | allreduce time| tensor.numpy() time| apply_gradients |
+| --------- | ----- | --------------- | -------- | ------ | ---------- |
+| 1 (local) | 169 images/s | 6.06s  |  - | - |  5.59s |
+| 2  | 246 images/s | 8.34s  |   7.25026 | 5.79s | 0.6s |
+| 4  | 401 images/s | 10.2029s | 8.9s |  5.78s | 0.71s |
+
+![MobileNetV2](https://user-images.githubusercontent.com/18071380/88752339-43b84d80-d18c-11ea-9139-c907975a7aeb.png)
+
 Compression model with Conv2DTranspose
+34 trainable weights
+Trainable params: 11,238,723
 
 | Workers   | speed | total task time  | allreduce time| tensor.numpy() time| apply_gradients |
 | --------- | ----- | --------------- | -------- | ------ | ---------- |
 | 1 (local) | 109 images/s | 9.36s  |  - | - |  8.95s |
 | 2  | 176 images/s | 11.65s | 1.47s | 9.36s | 0.42s |
 | 4  | 328 images/s | 12.47s | 2.44s |  9.32s | 0.37s |
+
+![Image Compression](https://user-images.githubusercontent.com/18071380/88752707-3059b200-d18d-11ea-84bd-1db670c64924.png)
+
+Summary for GPU:
+
+1. The speed-up ratio is better if the number of trainable weights is less.
+2. The speed-up ratio is better if the computation is more complex.
+3. It is weird that `apply_gradients` is so slow.
