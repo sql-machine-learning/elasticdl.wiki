@@ -4,7 +4,7 @@
 
 Batch size : 64
 Number of batches per task: 50
-Data set: cifar10 and image size is (32, 32, 3)
+Dataset: cifar10 and image size is (32, 32, 3)
 
 Worker resource: cpu=0.3,memory=2048Mi,ephemeral-storage=1024Mi
 
@@ -18,37 +18,6 @@ for cifar10 is 23,555,082.
 | 1  |   0%  | 3.1 images/s  |  1  |
 | 2  | 10: 1 | 5.65 images/s | 1.82 |
 
-1 worker (local):
-
-Time profiling of one task on a worker:
-
-```text
-[2020-07-22 09:35:40,175] [DEBUG] [timing_utils.py:54:report_timing] task_process time is 1033.2 seconds
-[2020-07-22 09:35:40,175] [DEBUG] [timing_utils.py:54:report_timing] batch_process time is 1032.73 seconds
-[2020-07-22 09:35:40,175] [DEBUG] [timing_utils.py:54:report_timing] get_model time is 0.000842333 seconds
-[2020-07-22 09:35:40,176] [DEBUG] [timing_utils.py:54:report_timing] report_gradient time is 0.000983 seconds
-```
-
-"report_gradient time" is the time to average gradients by AllReduce.
-
-Speed: 64 * 50 / 1033 = 3.1 images/s
-
-2 workers:
-
-Time profiling of one task on a worker:
-
-```text
-[2020-07-22 05:31:33,884] [DEBUG] [timing_utils.py:54:report_timing] task_process time is 1131.8 seconds
-[2020-07-22 05:31:33,884] [DEBUG] [timing_utils.py:54:report_timing] batch_process time is 1127.86 seconds
-[2020-07-22 05:31:33,885] [DEBUG] [timing_utils.py:54:report_timing] get_model time is 0.000961542 seconds
-[2020-07-22 05:31:33,885] [DEBUG] [timing_utils.py:54:report_timing] report_gradient time is 101.069 seconds
-```
-
-computation : communication = 10 : 1
-
-Speed: 2 * 64 * 50 / 1131 = 5.65 images/s
-
-Speed-up ratio: 5.65 / 3.1 = 1.82
 
 ### MobileNetV2
 
@@ -60,53 +29,6 @@ trainable parameters number of MoblieNetV2 is 2,236,682.
 | 1  |   -  | 29 images/s  |  1  |
 | 2  | 10: 3 | 44.7 images/s | 1.54 |
 | 3  | 10: 6 | 57.2 images/s  | 1.97 |
-
-1 worker (local):
-
-Time profiling of one task on a worker:
-
-```text
-[2020-07-22 09:02:40,983] [DEBUG] [timing_utils.py:54:report_timing] task_process time is 110.909 seconds
-[2020-07-22 09:02:40,983] [DEBUG] [timing_utils.py:54:report_timing] batch_process time is 110.655 seconds
-[2020-07-22 09:02:40,984] [DEBUG] [timing_utils.py:54:report_timing] get_model time is 0.00154781 seconds
-[2020-07-22 09:02:40,984] [DEBUG] [timing_utils.py:54:report_timing] report_gradient time is 0.000884056 seconds
-```
-
-Speed: 64 * 50 / 110.9 = 29 images/s
-
-2 workers
-
-Time profiling of one task on a worker:
-
-```text
-[2020-07-22 07:11:15,382] [DEBUG] [timing_utils.py:54:report_timing] task_process time is 143.789 seconds
-[2020-07-22 07:11:15,383] [DEBUG] [timing_utils.py:54:report_timing] batch_process time is 143.148 seconds
-[2020-07-22 07:11:15,383] [DEBUG] [timing_utils.py:54:report_timing] get_model time is 0.000886917 seconds
-[2020-07-22 07:11:15,384] [DEBUG] [timing_utils.py:54:report_timing] report_gradient time is 33.6484 seconds
-```
-
-computation : communication = 10 : 3
-
-Speed: 2 * 64 * 50 / 143.8 = 44.7 images/s
-
-Speed-up ratio: 44.7 / 29 = 1.54
-
-3 workers
-
-Time profiling of one task on a worker:
-
-```text
-[2020-07-22 11:34:13,816] [DEBUG] [timing_utils.py:54:report_timing] task_process time is 167.943 seconds
-[2020-07-22 11:34:13,816] [DEBUG] [timing_utils.py:54:report_timing] batch_process time is 167.395 seconds
-[2020-07-22 11:34:13,816] [DEBUG] [timing_utils.py:54:report_timing] get_model time is 0.000771523 seconds
-[2020-07-22 11:34:13,816] [DEBUG] [timing_utils.py:54:report_timing] report_gradient time is 60.0891 seconds
-```
-
-computation : communication = 10 : 6
-
-Speed: 3 * 64 * 50 / 167.9 = 57.2 images/s
-
-Speed-up ratio: 57.2 / 29 = 1.97
 
 ## ASI
 
@@ -143,16 +65,24 @@ MobileNetV2
 
 1024 images/task
 
-| Workers   | total task time  | allreduce time| tensor.numpy() time| apply_gradients | forward + backward|
-| --------- | --------------- | -------- | ------ | ---------- |  --- |
-| 1 (local) | 6.06s  |  - | - |  5.59s | 0.47s |
-| 2  |  8.34s  |   7.25026 | 5.79s | 0.6s | 0.49s |
-| 4  |  10.2029s  | 8.9s |  5.78s | 0.71s | 0.49s  |
+| Workers   | speed | total task time  | allreduce time| tensor.numpy() time| apply_gradients |
+| --------- | ----- | --------------- | -------- | ------ | ---------- | 
+| 1 (local) | 169 images/s | 6.06s  |  - | - |  5.59s |
+| 2  | 246 images/s | 8.34s  |   7.25026 | 5.79s | 0.6s |
+| 4  | 401 images/s | 10.2029s | 8.9s |  5.78s | 0.71s |
 
 Resnet50
 
-| Workers   | total task time  | allreduce time| tensor.numpy() time| apply_gradients |
-| --------- | --------------- | -------- | ------ | ---------- |
-| 1 (local) | 6.1s  |  - | - |  4.16s |  2.0s |
-| 2  |  13.76s  | 10.36s | 5.04s | 1.35s | 1.99s |
-| 4  |  18s  | 14.67s |  5.14s | 1.30s | 2.03s |
+| Workers   | speed | total task time  | allreduce time| tensor.numpy() time| apply_gradients |
+| --------- | ----- | --------------- | -------- | ------ | ---------- |
+| 1 (local) | 168 images/s| 6.1s  |  - | - |  4.16s |
+| 2  | 148 images/s| 13.76s | 10.36s | 5.04s | 1.35s |
+| 4  | 228 images/s| 18s | 14.67s |  5.14s | 1.30s |
+
+Compression model with Conv2DTranspose
+
+| Workers   | speed | total task time  | allreduce time| tensor.numpy() time| apply_gradients |
+| --------- | ----- | --------------- | -------- | ------ | ---------- |
+| 1 (local) | 109 images/s | 9.36s  |  - | - |  8.95s |
+| 2  | 176 images/s | 11.65s | 1.47s | 9.36s | 0.42s |
+| 4  | 328 images/s | 12.47s | 2.44s |  9.32s | 0.37s |
