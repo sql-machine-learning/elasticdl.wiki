@@ -56,13 +56,15 @@ Resnet50
 
 ### GPU
 
+#### Setup
+
 Data: ImageNet shape (256, 256, 3)
 
-mini-batch size : 64
+mini-batch size: 64
 
 Images of a task: 1024
 
-Resnet50
+#### Resnet50
 
 214 trainable weights
 
@@ -76,7 +78,7 @@ Trainable params: 23,739,492
 
 ![Resnet50](https://user-images.githubusercontent.com/18071380/88752262-0fdd2800-d18c-11ea-8b37-83ba5662e53d.png)
 
-MobileNetV2
+#### MobileNetV2
 
 158 trainable weights
 
@@ -90,7 +92,7 @@ Trainable params: 2,386,084
 
 ![MobileNetV2](https://user-images.githubusercontent.com/18071380/88752339-43b84d80-d18c-11ea-9139-c907975a7aeb.png)
 
-Compression model with Conv2DTranspose
+#### Compression model with Conv2DTranspose
 
 34 trainable weights
 
