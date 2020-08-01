@@ -1,4 +1,4 @@
-图片从硬盘到模型流程详细描述:
+图片从硬盘到模型流程详细描述(mnist为例子):
 1. 从 `MyDataset` 类中初始化 `txt`，`txt` 中有图片路径和标签
 2. 初始化`DataLoder` 时，将 `train_data` 传入，从而使 `DataLoder` 拥有图片的路径
 3. 在一个 `iteration` 进行时，才读取一个`batch`的图片数据 `enumerate()`函数会返回可迭代数据的一个“元素”在这里`data`是一个`batch`的图片数据和标签,`data`是一个 `list`
@@ -9,10 +9,22 @@
 7. 通过`Image.open(fn).convert('RGB')`读取图片之后，会对图片进行预处理，例如减均值，除以标准差，随机裁剪等等一系列提前设置好的操作。
 具体`transform`的用法将用单独一小节介绍，最后返回`img`,`label`，再通过 `self.collate_fn` 来拼接成一个`batch`。一个`batch`是一个`list`，有两个元素，第一个元素是图片数据，是一个4D的`Tensor`，`shape` 为`(64,3,32,32)`，第二个元素是标签`shape`为(64)。
 8. 将图片数据转换成`Variable`类型(老版本需要，现在不用了),然后称为模型真正的输入
-`inputs, labels = Variable(inputs), Variable(labels)`
-`outputs = net(inputs)`
+`inputs, labels = Variable(inputs), Variable(labels)
+outputs = net(inputs)`
 
-这个示例展示原始的numpy array数据在pytorch下封装为Dataset类的数据集
+```python
+Pseudocode：
+1. main.py: train_data = MyDataset(txt_path=train_txt_path, ...) --->
+2. main.py: train_loader = DataLoader(dataset=train_data, ...) --->
+3. main.py: for i, data in enumerate(train_loader, 0) --->
+4. dataloder.py: class DataLoader(): def __iter__(self): return _DataLoaderIter(self) --->
+5. dataloder.py: class _DataLoderIter(): def __next__(self): batch = self.collate_fn([self.dataset[i] for i in indices]) --->
+6. tool.py: class MyDataset(): def __getitem__(): img = Image.open(fn).convert('RGB') --->
+7. tool.py: class MyDataset(): img = self.transform(img) --->
+8. main.py: inputs, labels = data inputs, labels = Variable(inputs), Variable(labels) outputs = net(inputs)
+```
+
+## 这个示例展示原始的numpy array数据在pytorch下封装为Dataset类的数据集
 
 ## 数据准备
 直接通过`keras.dataset`加载`mnist`数据集，不能自动下载的话可以手动下载`.npz`并保存至相应目录下。保存的时候一行为一个图像信息，便于后续读取。
