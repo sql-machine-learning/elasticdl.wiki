@@ -21,7 +21,8 @@ Pseudocode：
 5. dataloder.py: class _DataLoderIter(): def __next__(self): batch = self.collate_fn([self.dataset[i] for i in indices]) --->
 6. tool.py: class MyDataset(): def __getitem__(): img = Image.open(fn).convert('RGB') --->
 7. tool.py: class MyDataset(): img = self.transform(img) --->
-8. main.py: inputs, labels = data inputs, labels = Variable(inputs), Variable(labels) outputs = net(inputs)
+8. main.py: inputs, labels = inputs, labels
+            outputs = net(inputs)
 ```
 
 ## 这个示例展示原始的numpy array数据在pytorch下封装为Dataset类的数据集
