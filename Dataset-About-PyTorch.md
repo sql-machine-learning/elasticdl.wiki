@@ -1,3 +1,17 @@
+图片从硬盘到模型流程详细描述:
+1. 从 `MyDataset` 类中初始化 `txt`，`txt` 中有图片路径和标签
+2. 初始化`DataLoder` 时，将 `train_data` 传入，从而使 `DataLoder` 拥有图片的路径
+3. 在一个 `iteration` 进行时，才读取一个`batch`的图片数据 `enumerate()`函数会返回可迭代数据的一个“元素”在这里`data`是一个`batch`的图片数据和标签,`data`是一个 `list`
+4. `class DataLoader()`中再调用 `class _DataLoderIter()`
+5. 在`_DataLoderiter()`类中会跳到`__next__(self)`函数，在该函数中会通过`indices = next(self.sample_iter)`获取一个`batch`的`indices`再通过
+`batch = self.collate_fn([self.dataset[i] for i in indices])`获取一个`batch`的数据.在`batch = self.collate_fn([self.dataset[i] for i in indices])`中会调用`self.collate_fn`函数
+6. `self.collate_fn`中会调用`MyDataset`类中的`__getitem__()`函数，在`__getitem__()`中通过`Image.open(fn).convert('RGB')`读取图片
+7. 通过`Image.open(fn).convert('RGB')`读取图片之后，会对图片进行预处理，例如减均值，除以标准差，随机裁剪等等一系列提前设置好的操作。
+具体`transform`的用法将用单独一小节介绍，最后返回`img`,`label`，再通过 `self.collate_fn` 来拼接成一个`batch`。一个`batch`是一个`list`，有两个元素，第一个元素是图片数据，是一个4D的`Tensor`，`shape` 为`(64,3,32,32)`，第二个元素是标签`shape`为(64)。
+8. 将图片数据转换成`Variable`类型(老版本需要，现在不用了),然后称为模型真正的输入
+`inputs, labels = Variable(inputs), Variable(labels)`
+`outputs = net(inputs)`
+
 这个示例展示原始的numpy array数据在pytorch下封装为Dataset类的数据集
 
 ## 数据准备
@@ -78,7 +92,11 @@ class DataProcessingMnist(Dataset):
     def __len__(self):
         return len(self.image_name)
 ```
-
+`__getitem__`接收一个`index`，然后返回图片数据和标签，这个`index`通常指的是一个`list`的`index`，这个`list`的每个元素就包含了图片数据的路径和标签信息。然而，如何制作这个`list`呢，通常的方法是将图片的路径和标签信息存储在一个`txt`中.
+那么读取自己数据的基本流程就是：
+1. 制作存储了图片的路径和标签信息的`txt`
+2. 将这些信息转化为`list`，该`list`每一个元素对应一个样本
+3. 通过`__getitem__`函数，读取数据和标签，并返回数据和标签
 
 
 ```python
