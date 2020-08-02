@@ -29,7 +29,7 @@ Pseudocode：
 
 ## 数据准备
 直接通过`keras.dataset`加载`mnist`数据集，不能自动下载的话可以手动下载`.npz`并保存至相应目录下。保存的时候一行为一个图像信息，便于后续读取。
-由于`mnist`数据集其实是灰度图，这里用`matplotlib`保存的图像是伪彩色图像。如果用`scipy.misc.imsave`的话保存的则是灰度图像。
+> 由于`mnist`数据集其实是灰度图，这里用`matplotlib`保存的图像是伪彩色图像。如果用`scipy.misc.imsave`的话保存的则是灰度图像。
 
 `xxx_img.txt`文件中存放的是每张图像的名字。
 `xxx_label.txt`文件中存放的是类别标记。
