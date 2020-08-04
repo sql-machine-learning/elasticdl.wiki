@@ -1,8 +1,8 @@
- We can implement elastic Allreduce base on [Gloo](https://github.com/facebookincubator/gloo). 
+We can implement elastic Allreduce based on [Gloo](https://github.com/facebookincubator/gloo). 
 Gloo will not crash the process after communication failure, and supports re-initialization with different process groups. 
 Gloo is a C++ implementation of a collective communications library. [Horovod](https://github.com/horovod/horovod) uses Gloo as one of its supported backends and also provides Python APIs. Thus we choose to use Horovod to implement elastic Allreduce in ElasticDL.
 
-## Master Side Code
+## Master Code
 
 The master will create a RendezvousServer. Each time the master detects worker number change, it will will assign new ranks to workers and re-create the RendezvousServer. The master will assign rank 0 to the oldest worker, as it will be used as the broadcast source to synchronize models among workers.
 
@@ -46,7 +46,7 @@ else:
     global_rendezv_port = rendezvous.start_server(host_alloc_plan)
 ```
 
-## Worker Side Code
+## Worker Code
 
 Each worker will query the master periodically to see if re-initialization of the Allreduce process group is needed.
 If needed, the master will tell each worker the new `global_rendezv_port`, `rank`, `size`, `local_rank`, `local_size`, `cross_rank`, `cross_size`. Then the worker will reset the Allreduce process group.
