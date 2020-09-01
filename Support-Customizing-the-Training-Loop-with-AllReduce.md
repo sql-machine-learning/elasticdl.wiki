@@ -3,18 +3,13 @@ optimizer and dataset function in ElasticDL. ElasticDL provides
 the training loop with those definitions. Now ElasticDL only support
 Keras API to define the forward computation. It maybe not flexible for
 users to define complex models in CV or NLP. Sometimes, users need to
-customize the training loop to control the model iteration. Here, we 
-disscuss how to support customizing the training loop by users.
+customize the training loop to control the model iteration. Here, we
+discuss how to support customizing the training loop by users.
 
 ## How to Define the Training Function
-
-The users need to define two functions for ElasticDL AllReduce.
-
-* elastic_train : `elastic_train` executes the forward and backward computation with
-a batch data.
-* elastic_broadcast: `elastic_broadcast` broadcasts the variables from
-the worker with rank=0 to other workers. The worker will call the function
-if the communication resets.
+ElasticDL provides the dataset for users to define the training loop.
+And users should wrap backward computation including gradient merging
+using an elastic function.
 
 ## TensorFlow 1.x
 
