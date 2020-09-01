@@ -48,9 +48,9 @@ def elastic_train(dataset):
         step = 0
         while True:
             train_step(session, train_op)
-            loss = sess.run(loss, feed_dict=feed_dict)
+            loss_value = sess.run(loss)
             if step % 20 == 0:
-                logging.info("loss = {}".format(loss))
+                logging.info("loss = {}".format(loss_value))
             step += 1
 ```
 
