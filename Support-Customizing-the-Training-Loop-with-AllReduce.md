@@ -24,7 +24,7 @@ computation. The training function definition likes the following code snippets.
 def train_step(session, train_op):
     """Users should wrap the backward computation using ElasticDL
     """
-    sess.run(train_op, feed_dict=feed_dict)
+    sess.run(train_op)
 
 
 def elastic_train(dataset):
