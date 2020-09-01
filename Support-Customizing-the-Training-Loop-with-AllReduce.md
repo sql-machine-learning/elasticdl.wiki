@@ -1,5 +1,3 @@
-# Support Customizing the Training Loop with AllReduce
-
 Now, users need to define the forward computation, loss function,
 optimizer and dataset function in ElasticDL. ElasticDL provides
 the training loop with those definitions. Now ElasticDL only support
