@@ -188,7 +188,7 @@ from horovod.tensorflow.functions import broadcast_variables
     broadcast_variables(ElasticBroadcastObject.optimizer.variables(), root_rank=0)
 
 def broadcast_torch(ElasticBroadcastObject):
-    from horovod.tensorflow.functions import broadcast_variables
-    broadcast_variables(ElasticBroadcastObject.model.variables, root_rank=0)
-    broadcast_variables(ElasticBroadcastObject.optimizer.variables(), root_rank=0)
+    from horovod.torch.functions import broadcast_optimizer_state, broadcast_parameters
+    broadcast_parameters(self.model.state_dict(), root_rank=0)
+    broadcast_optimizer_state(self.optimizer, root_rank=0)
 ```
